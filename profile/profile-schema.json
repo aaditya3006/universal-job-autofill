@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Job Profile Schema",
+  "description": "Schema for Aditya_Raj_Universal_Job_Profile.json and compatible universal candidate profiles. Uses empty strings/arrays instead of null.",
+  "type": "object",
+  "required": ["candidateProfile"],
+  "properties": {
+    "candidateProfile": {
+      "type": "object",
+      "properties": {
+        "personal": { "type": "object" },
+        "education": { "type": "array", "items": { "type": "object" } },
+        "workExperience": { "type": "array", "items": { "type": "object" } },
+        "skills": {
+          "type": ["array", "object"]
+        },
+        "projects": { "type": "array", "items": { "type": "object" } },
+        "certifications": { "type": "array", "items": { "type": "object" } },
+        "achievements": { "type": "array", "items": { "type": ["string", "object"] } },
+        "languages": { "type": "array", "items": { "type": ["string", "object"] } },
+        "careerPreferences": { "type": "object" },
+        "workAuthorization": { "type": "object" },
+        "employmentRestrictions": { "type": "object" },
+        "professionalSummary": { "type": ["string", "object"] },
+        "interviewAnswers": { "type": ["object", "array"] }
+      }
+    },
+    "applicationContext": {
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "jobDescription": { "type": "string" },
+        "answersForThisApplication": { "type": "object" }
+      }
+    },
+    "questionBank": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "valuePath"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "valuePath": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "review", "needs_input", "manual"]
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "instructions": {
+      "type": ["object", "array", "string"]
+    },
+    "automationGuidance": {
+      "type": "object",
+      "properties": {
+        "autofillOnlyWhen": { "type": "array", "items": { "type": "string" } },
+        "alwaysAskBeforeFilling": { "type": "array", "items": { "type": "string" } },
+        "alwaysManual": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

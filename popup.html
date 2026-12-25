@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Autofill</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="assets/icons/icon128.png" class="brand-logo" alt="Job Autofill logo" />
+      <div class="brand-text">
+        <h1>Job Autofill</h1>
+        <p class="subtitle" id="websiteLabel">Active tab</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="chance-pill chance-neutral hidden" id="chancePill" title="Click to view skill & profile match breakdown" aria-label="Selection chance">--%</button>
+      <button class="options-btn" id="openOptionsBtn" title="Open Options" aria-label="Open Options">Options</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 3-column status strip -->
+    <section class="status-strip" aria-label="Connection status">
+      <div class="status-item">
+        <span class="status-key"><i class="dot dot-neutral" id="profileDot"></i>PROFILE:</span>
+        <strong class="status-val" id="profileBadge">Checking...</strong>
+      </div>
+      <div class="v-divider" aria-hidden="true"></div>
+      <div class="status-item">
+        <span class="status-key"><i class="dot dot-neutral" id="geminiDot"></i>GEMINI AI:</span>
+        <strong class="status-val" id="geminiBadge">Checking...</strong>
+      </div>
+      <div class="v-divider" aria-hidden="true"></div>
+      <div class="status-item">
+        <span class="status-key"><i class="dot dot-ok" id="engineDot"></i>ENGINE:</span>
+        <strong class="status-val" id="platformBadge">Generic</strong>
+      </div>
+    </section>
+
+    <hr class="h-divider" />
+
+    <!-- 4-column metrics -->
+    <section class="metrics" aria-label="Detected field counts">
+      <div class="metric">
+        <span class="metric-value" id="detectedCount">0</span>
+        <span class="metric-label">Detected</span>
+      </div>
+      <div class="v-divider tall" aria-hidden="true"></div>
+      <div class="metric">
+        <span class="metric-value ok" id="matchedCount">0</span>
+        <span class="metric-label">Matched</span>
+      </div>
+      <div class="v-divider tall" aria-hidden="true"></div>
+      <div class="metric">
+        <span class="metric-value warn" id="reviewCount">0</span>
+        <span class="metric-label">Review</span>
+      </div>
+      <div class="v-divider tall" aria-hidden="true"></div>
+      <div class="metric">
+        <span class="metric-value muted" id="manualCount">0</span>
+        <span class="metric-label">Manual</span>
+      </div>
+      <div class="v-divider tall" aria-hidden="true"></div>
+      <div class="metric">
+        <span class="metric-value new" id="newValuesCount">0</span>
+        <span class="metric-label">New</span>
+      </div>
+    </section>
+
+    <hr class="h-divider" />
+
+    <!-- Platform & section metadata bar -->
+    <div class="meta-bar">
+      <span class="term-icon" aria-hidden="true">&gt;_</span>
+      <span class="meta-text">
+        <span class="meta-key">PLATFORM:</span> <span id="platformLabel">Generic HTML Form</span>
+        <span class="meta-sep">|</span>
+        <span class="meta-key">SECTION:</span> <span id="sectionLabel">—</span>
+      </span>
+    </div>
+
+    <!-- Controls -->
+    <section class="controls">
+      <div class="btn-row">
+        <button id="scanBtn" class="btn btn-dark">Scan This Page</button>
+        <button id="previewBtn" class="btn btn-dark" disabled>Preview Matches</button>
+      </div>
+
+      <button id="fillBtn" class="btn btn-emerald" disabled>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+        <span>Fill This Page</span>
+      </button>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="overwriteToggle" />
+        <span class="custom-check" aria-hidden="true"></span>
+        <span>Overwrite Existing Values</span>
+      </label>
+
+      <div class="btn-row">
+        <button id="aiReviewBtn" class="btn btn-dark" disabled>Review Written Answers</button>
+        <button id="reportBtn" class="btn btn-dark" disabled>View Completion Report</button>
+      </div>
+
+      <button id="captureBtn" class="btn btn-dark">
+        <span class="code-icon" aria-hidden="true">&lt;/&gt;</span>
+        <span>Fetch New Values → Add to JSON</span>
+      </button>
+    </section>
+
+    <div id="messageBox" class="message hidden" role="status" aria-live="polite"></div>
+
+    <section id="panelArea" class="panel hidden" aria-label="Details"></section>
+  </main>
+
+  <footer class="credit-footer">Made by Aditya Raj</footer>
+
+  <script src="core/profileManager.js"></script>
+  <script src="core/jobScorer.js"></script>
+  <script src="ai/answerLibrary.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

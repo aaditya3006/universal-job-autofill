@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Applicant Profile & Screening</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .form-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 540px;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            color: #111827;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 26px 0 14px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        select,
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            color: #111827;
+            background-color: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Two-button Yes/No styling */
+        .yes-no-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .yes-no-group input[type="radio"] {
+            display: none;
+        }
+
+        .yes-no-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #374151;
+            background-color: #f9fafb;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.18s ease;
+        }
+
+        .yes-no-btn:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .yes-no-group input[type="radio"][value="yes"]:checked+label {
+            background-color: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+
+        .yes-no-group input[type="radio"][value="no"]:checked+label {
+            background-color: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #2563eb;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #1d4ed8;
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 16px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #166534;
+        }
+
+        .output pre {
+            margin-top: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-card">
+        <h2>Candidate Profile</h2>
+        <p class="subtitle">Kindly choose the responses that most accurately reflect your details.</p>
+
+        <form id="profileForm">
+            <!-- 1. Gender Identity (synonym for Gender) -->
+            <div class="form-group">
+                <label for="genderIdentity">Gender identity</label>
+                <select id="genderIdentity" name="gender_identity" required>
+                    <option value="" disabled selected>Choose an identity</option>
+                    <option value="man">Man</option>
+                    <option value="woman">Woman</option>
+                    <option value="genderqueer">Non-binary / Genderqueer</option>
+                    <option value="decline">Decline to state</option>
+                    <option value="custom">Specify in my own words</option>
+                </select>
+            </div>
+
+            <!-- Conditional input -->
+            <div class="form-group hidden" id="customIdentityGroup">
+                <label for="customIdentityInput">How do you identify?</label>
+                <input type="text" id="customIdentityInput" name="custom_gender_identity"
+                    placeholder="Type your preferred term" />
+            </div>
+
+            <!-- 2. Relocation Flexibility (synonym for Willing to relocate?) -->
+            <div class="form-group">
+                <label for="relocationFlexibility">Are you open to moving for this position?</label>
+                <select id="relocationFlexibility" name="relocation_flexibility" required>
+                    <option value="" disabled selected>Pick one</option>
+                    <option value="domestic_any">Open to moving anywhere nationwide</option>
+                    <option value="regional">Open within my current region/state</option>
+                    <option value="global">Open to overseas assignments</option>
+                    <option value="supported">Open if relocation expenses are covered</option>
+                    <option value="local_only">Prefer to stay in my present city</option>
+                    <option value="telecommute_only">Seeking fully remote roles exclusively</option>
+                </select>
+            </div>
+
+            <!-- 3. Working Arrangement (synonym for Work mode preference) -->
+            <div class="form-group">
+                <label for="workingArrangement">Preferred working arrangement</label>
+                <select id="workingArrangement" name="working_arrangement" required>
+                    <option value="" disabled selected>Select arrangement</option>
+                    <option value="in_person">In-office (On-premises)</option>
+                    <option value="blended">Blended / Flexible (Hybrid)</option>
+                    <option value="virtual">Telecommute / Work remotely</option>
+                    <option value="flexible">No specific preference</option>
+                </select>
+            </div>
+
+            <!-- 4. Onboarding Timeline (synonym for Notice period / Availability) -->
+            <div class="form-group">
+                <label for="onboardingTimeline">How soon can you start?</label>
+                <select id="onboardingTimeline" name="onboarding_timeline" required>
+                    <option value="" disabled selected>Select availability</option>
+                    <option value="right_away">Right away</option>
+                    <option value="two_weeks">Within 2 weeks</option>
+                    <option value="one_month">Within 1 month</option>
+                    <option value="two_months">In 2 months</option>
+                    <option value="three_months">In 3 months</option>
+                    <option value="in_transition">Already resigned / Serving notice</option>
+                </select>
+            </div>
+
+            <!-- 5. Academic Qualification (synonym for Highest education level) -->
+            <div class="form-group">
+                <label for="academicQualification">Highest academic qualification</label>
+                <select id="academicQualification" name="academic_qualification" required>
+                    <option value="" disabled selected>Select qualification</option>
+                    <option value="secondary">Secondary School (Class 10)</option>
+                    <option value="senior_secondary">Senior Secondary (Class 12)</option>
+                    <option value="certificate">Vocational Diploma / Certificate</option>
+                    <option value="undergraduate">Undergraduate Degree</option>
+                    <option value="postgraduate">Postgraduate Degree</option>
+                    <option value="doctoral">Doctoral Degree (PhD)</option>
+                    <option value="alternate">Other qualification</option>
+                </select>
+            </div>
+
+            <!-- 6. Relationship Status (synonym for Marital status) -->
+            <div class="form-group">
+                <label for="relationshipStatus">Civil / Relationship status (optional)</label>
+                <select id="relationshipStatus" name="relationship_status">
+                    <option value="" selected>Choose an option</option>
+                    <option value="unmarried">Unmarried</option>
+                    <option value="wedded">Married</option>
+                    <option value="estranged_divorced">Separated or Divorced</option>
+                    <option value="bereaved">Widowed</option>
+                    <option value="withhold">Rather not disclose</option>
+                </select>
+            </div>
+
+            <!-- Yes / No Two-Button Questions (Rephrased) -->
+            <div class="section-title">Eligibility Checks</div>
+
+            <!-- Q1 -->
+            <div class="form-group">
+                <label>Do you possess the legal right to be employed in India?</label>
+                <div class="yes-no-group">
+                    <input type="radio" id="rightYes" name="employment_eligibility" value="yes" required />
+                    <label for="rightYes" class="yes-no-btn">Yes</label>
+                    <input type="radio" id="rightNo" name="employment_eligibility" value="no" />
+                    <label for="rightNo" class="yes-no-btn">No</label>
+                </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="form-group">
+                <label>Are you amenable to working graveyard or alternating shifts?</label>
+                <div class="yes-no-group">
+                    <input type="radio" id="alternatingYes" name="shift_flexibility" value="yes" required />
+                    <label for="alternatingYes" class="yes-no-btn">Yes</label>
+                    <input type="radio" id="alternatingNo" name="shift_flexibility" value="no" />
+                    <label for="alternatingNo" class="yes-no-btn">No</label>
+                </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="form-group">
+                <label>Is periodic business travel acceptable to you?</label>
+                <div class="yes-no-group">
+                    <input type="radio" id="commuteYes" name="business_travel_ok" value="yes" required />
+                    <label for="commuteYes" class="yes-no-btn">Yes</label>
+                    <input type="radio" id="commuteNo" name="business_travel_ok" value="no" />
+                    <label for="commuteNo" class="yes-no-btn">No</label>
+                </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="form-group">
+                <label>Are you in possession of an active, unexpired passport?</label>
+                <div class="yes-no-group">
+                    <input type="radio" id="travelDocYes" name="active_passport" value="yes" required />
+                    <label for="travelDocYes" class="yes-no-btn">Yes</label>
+                    <input type="radio" id="travelDocNo" name="active_passport" value="no" />
+                    <label for="travelDocNo" class="yes-no-btn">No</label>
+                </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="form-group">
+                <label>Were you ever on the payroll of this organisation in the past?</label>
+                <div class="yes-no-group">
+                    <input type="radio" id="alumniYes" name="former_employee" value="yes" required />
+                    <label for="alumniYes" class="yes-no-btn">Yes</label>
+                    <input type="radio" id="alumniNo" name="former_employee" value="no" />
+                    <label for="alumniNo" class="yes-no-btn">No</label>
+                </div>
+            </div>
+
+            <button type="submit">Save & Continue</button>
+        </form>
+
+        <div id="resultBox" class="output hidden">
+            <strong>Captured Responses:</strong>
+            <pre id="resultData"></pre>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("profileForm");
+        const genderSelect = document.getElementById("genderIdentity");
+        const customGroup = document.getElementById("customIdentityGroup");
+        const customInput = document.getElementById("customIdentityInput");
+        const resultBox = document.getElementById("resultBox");
+        const resultData = document.getElementById("resultData");
+
+        // Toggle conditional text input
+        genderSelect.addEventListener("change", function () {
+            if (this.value === "custom") {
+                customGroup.classList.remove("hidden");
+                customInput.required = true;
+            } else {
+                customGroup.classList.add("hidden");
+                customInput.required = false;
+                customInput.value = "";
+            }
+        });
+
+        // Display submitted values as JSON
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+            const data = {};
+
+            formData.forEach((value, key) => {
+                if (value !== "") {
+                    data[key] = value;
+                }
+            });
+
+            resultData.textContent = JSON.stringify(data, null, 2);
+            resultBox.classList.remove("hidden");
+        });
+    </script>
+
+</body>
+
+</html>

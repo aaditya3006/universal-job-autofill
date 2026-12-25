@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mock Job Application Form — Generic ATS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    fieldset { margin-bottom: 18px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
+    label { display: block; font-weight: 600; margin-top: 10px; font-size: 13px; }
+    input, select, textarea { width: 100%; padding: 7px; margin-top: 4px; box-sizing: border-box; }
+    input[type="radio"], input[type="checkbox"] { width: auto; }
+  </style>
+</head>
+<body>
+  <h1>Software Engineer Application</h1>
+  <form id="mock-app">
+    <fieldset>
+      <legend>Personal Details</legend>
+      <label for="first_name">First Name</label>
+      <input id="first_name" name="first_name" autocomplete="given-name" type="text" />
+
+      <label for="last_name">Last Name</label>
+      <input id="last_name" name="last_name" autocomplete="family-name" type="text" />
+
+      <label for="full_name">Full Name</label>
+      <input id="full_name" name="full_name" type="text" />
+
+      <label for="email">Email Address</label>
+      <input id="email" name="email" type="email" autocomplete="email" />
+
+      <label for="phone">Phone Number</label>
+      <input id="phone" name="phone" type="tel" placeholder="10-digit mobile number" />
+
+      <label for="city">Current Location</label>
+      <input id="city" name="city" type="text" />
+
+      <label for="linkedin">LinkedIn Profile URL</label>
+      <input id="linkedin" name="linkedin" type="url" />
+
+      <label for="github">GitHub Profile URL</label>
+      <input id="github" name="github" type="url" />
+    </fieldset>
+
+    <fieldset data-block-type="education" data-repeat-index="0">
+      <legend>Education 1</legend>
+      <label for="edu_univ_0">University</label>
+      <input id="edu_univ_0" name="education[0].university" role="combobox" aria-controls="univ-list" type="text" />
+      <ul id="univ-list" role="listbox">
+        <li role="option" data-value="NIET">NIET</li>
+        <li role="option" data-value="IIT Delhi">IIT Delhi</li>
+      </ul>
+
+      <label for="edu_degree_0">Degree</label>
+      <select id="edu_degree_0" name="education[0].degree">
+        <option value="">Select degree</option>
+        <option value="btech">B.Tech</option>
+        <option value="mtech">M.Tech</option>
+      </select>
+
+      <label for="edu_cgpa_0">CGPA</label>
+      <input id="edu_cgpa_0" name="education[0].cgpa" type="text" />
+
+      <label for="edu_grad_0">Graduation Year</label>
+      <input id="edu_grad_0" name="education[0].graduationYear" type="text" placeholder="YYYY" />
+    </fieldset>
+
+    <fieldset data-block-type="workExperience" data-repeat-index="0">
+      <legend>Work Experience 1</legend>
+      <label for="work_company_0">Company Name</label>
+      <input id="work_company_0" name="work[0].company" type="text" />
+      <label for="work_title_0">Job Title</label>
+      <input id="work_title_0" name="work[0].title" type="text" />
+      <label for="work_start_0">Start Date</label>
+      <input id="work_start_0" name="work[0].startDate" type="text" placeholder="MM/YYYY" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Additional Questions</legend>
+      <label for="skills">Technical Skills</label>
+      <input id="skills" name="skills" type="text" />
+
+      <label for="expected_ctc">Expected CTC</label>
+      <input id="expected_ctc" name="expected_ctc" type="text" />
+
+      <label for="resume">Upload Resume</label>
+      <input id="resume" name="resume" type="file" accept=".pdf" />
+
+      <label for="why_join">Why do you want to join our company?</label>
+      <textarea id="why_join" name="why_join" maxlength="500"></textarea>
+
+      <label for="referrer">Referrer Name</label>
+      <input id="referrer" name="referrer" type="text" />
+
+      <label><input type="checkbox" id="consent" name="consent" /> I agree to the Terms and Conditions and certify accuracy.</label>
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender">
+        <option value="">Prefer not to say</option>
+        <option value="M">Male</option>
+      </select>
+    </fieldset>
+
+    <button type="submit" id="submitBtn">Submit Application</button>
+  </form>
+</body>
+</html>

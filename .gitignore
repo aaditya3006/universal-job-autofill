@@ -1,0 +1,16 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & archives
+node_modules/
+*.zip
+*.log
+
+# Personal candidate data & secrets (never commit your own profile, resume, or keys)
+.env
+*.pdf
+*Universal_Job_Profile*.json
+*resume*

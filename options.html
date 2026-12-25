@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Job Autofill — Options</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <img src="assets/icons/icon128.png" alt="Job Autofill logo" style="width:42px;height:42px;border-radius:10px;box-shadow:0 0 14px rgba(26,115,232,0.35);" />
+      <div>
+        <h1>Universal Job Application Autofill</h1>
+        <p>Local-first candidate profile, resume PDF, Gemini API configuration &amp; approved answer library</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <h2>1. Universal Candidate Profile (JSON)</h2>
+      <p class="desc">Import your <code>Aditya_Raj_Universal_Job_Profile.json</code>. Stored strictly in local Chrome storage; never hard-coded or uploaded anywhere except minimal non-PII facts when you explicitly request a Gemini draft.</p>
+      <div class="row">
+        <input type="file" id="profileFileInput" accept=".json,application/json" />
+        <button id="exportProfileBtn" class="btn btn-secondary">Export Updated Profile</button>
+        <button id="deleteProfileBtn" class="btn btn-danger">Delete Profile</button>
+      </div>
+      <div id="profileSummary" class="info-box">No profile imported yet.</div>
+      <label class="field-label" for="profileEditor">View / Edit Profile JSON</label>
+      <textarea id="profileEditor" rows="12" placeholder="Import a JSON file or paste your universal profile JSON here..."></textarea>
+      <div class="row">
+        <button id="saveProfileBtn" class="btn btn-primary">Validate &amp; Save Profile</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Resume PDF Management</h2>
+      <p class="desc">Store your resume PDF locally to attach only to verified resume fields. If a website blocks programmatic attachment, the extension instructs you to upload manually.</p>
+      <div class="row">
+        <input type="file" id="resumeFileInput" accept=".pdf,application/pdf" />
+        <button id="deleteResumeBtn" class="btn btn-danger">Delete Resume</button>
+      </div>
+      <div id="resumeSummary" class="info-box">No resume PDF stored.</div>
+    </section>
+
+    <section class="card">
+      <h2>3. Gemini API Configuration (Optional)</h2>
+      <p class="desc">Used <strong>only</strong> for open-ended written questions after you click Generate. Never used for contact info, Yes/No, work authorization, salary, consent, or declarations.</p>
+      <div class="warning-box">
+        <strong>Security notice:</strong> Chrome <code>chrome.storage.local</code> is local to this browser profile but is <strong>not</strong> an encrypted secrets vault. Never commit or share your API key. It is excluded from profile exports, logs, and reports.
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="geminiApiKey">Google AI Studio API Key</label>
+          <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div>
+          <label class="field-label" for="geminiModel">Gemini Model</label>
+          <input type="text" id="geminiModel" value="gemini-2.5-flash" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="saveGeminiBtn" class="btn btn-primary">Save Gemini Settings</button>
+        <button id="clearGeminiBtn" class="btn btn-secondary">Remove API Key</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Autofill Preferences</h2>
+      <label class="checkbox-row">
+        <input type="checkbox" id="overwriteDefault" />
+        <span>Enable "Overwrite Existing Values" toggle by default (off is recommended)</span>
+      </label>
+      <div class="row">
+        <button id="savePrefsBtn" class="btn btn-secondary">Save Preferences</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Approved Written Answer Library</h2>
+      <p class="desc">Approved answers are stored separately from your permanent profile. Company-specific answers are clearly labelled so they are never reused for a different employer.</p>
+      <div id="answerLibraryList" class="library-list">No approved answers saved yet.</div>
+      <div class="row">
+        <button id="clearLibraryBtn" class="btn btn-secondary">Clear Answer Library</button>
+      </div>
+    </section>
+
+    <section class="card danger-zone">
+      <h2>6. Privacy &amp; Local Data</h2>
+      <p class="desc">Clear all locally stored data including your profile JSON, resume PDF, Gemini API key, preferences, and approved answers.</p>
+      <button id="clearAllDataBtn" class="btn btn-danger">Clear All Extension Data</button>
+    </section>
+  </main>
+
+  <footer style="text-align:center;padding:0 20px 28px;font-size:11px;letter-spacing:0.04em;color:#5b6776;">Made by Aditya Raj</footer>
+
+  <script src="core/profileManager.js"></script>
+  <script src="ai/gemini.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
