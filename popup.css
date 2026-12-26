@@ -211,27 +211,34 @@ html, body {
   gap: 12px;
 }
 
-/* Status Strip Pills */
+/* Unified Summary Card */
+.summary-card {
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 22px rgba(2, 6, 23, 0.28);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Status Strip inside unified card */
 .status-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px;
 }
 .status-pill {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px 6px 6px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.28);
+  padding: 2px;
   min-width: 0;
 }
-.status-pill:nth-child(1) { border-color: rgba(59, 130, 246, 0.42); }
-.status-pill:nth-child(2) { border-color: rgba(168, 85, 247, 0.42); }
-.status-pill:nth-child(3) { border-color: rgba(148, 163, 184, 0.28); }
 .pill-icon {
   width: 24px;
   height: 24px;
@@ -320,17 +327,13 @@ html, body {
 }
 .v-divider.tall { height: 34px; }
 
-/* Metrics */
+/* Metrics inside unified card */
 .metrics {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 6px;
+  padding: 2px 0;
   gap: 3px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
 }
 .metric {
   flex: 1;
