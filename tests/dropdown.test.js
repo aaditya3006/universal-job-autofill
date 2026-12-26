@@ -117,6 +117,23 @@ test('Matches technical MCQ options with punctuation accurately (C++ vs C, O(log
   assert.strictEqual(bigOHit.option.value, 'ologn');
 });
 
+test('Extracts real MCQ question text inside custom MCQ card instead of category tag', () => {
+  const fd = require('../core/fieldDetector');
+  const tagNode = new MockElement('p', { textContent: 'DSA • Time Complexity' });
+  const qNode = new MockElement('h3', { textContent: '1. What is the worst-case time complexity of searching in a balanced BST?' });
+  const radio = new MockElement('input', { type: 'radio', name: 'q1', value: 'O(log n)' });
+  const card = new MockElement('div', { className: 'mcq-card' });
+  card.querySelectorAll = (sel) => {
+    if (sel.includes('input[type="radio"]')) return [radio];
+    return [tagNode, qNode];
+  };
+  radio.parentElement = card;
+  radio.closest = () => card;
+
+  const label = fd.getRadioGroupLabel(radio);
+  assert.strictEqual(label, '1. What is the worst-case time complexity of searching in a balanced BST?');
+});
+
 test('Selects best affirmative option when multiple "Yes, ..." relocation options exist', () => {
   const relocateSelect = new MockElement('select', {
     options: [
@@ -277,4 +294,21 @@ test('Matches technical MCQ options with punctuation accurately (C++ vs C, O(log
   ];
   const bigOHit = filler.findBestOption(bigOOptions, 'O(log n)');
   assert.strictEqual(bigOHit.option.value, 'ologn');
+});
+
+test('Extracts real MCQ question text inside custom MCQ card instead of category tag', () => {
+  const fd = require('../core/fieldDetector');
+  const tagNode = new MockElement('p', { textContent: 'DSA • Time Complexity' });
+  const qNode = new MockElement('h3', { textContent: '1. What is the worst-case time complexity of searching in a balanced BST?' });
+  const radio = new MockElement('input', { type: 'radio', name: 'q1', value: 'O(log n)' });
+  const card = new MockElement('div', { className: 'mcq-card' });
+  card.querySelectorAll = (sel) => {
+    if (sel.includes('input[type="radio"]')) return [radio];
+    return [tagNode, qNode];
+  };
+  radio.parentElement = card;
+  radio.closest = () => card;
+
+  const label = fd.getRadioGroupLabel(radio);
+  assert.strictEqual(label, '1. What is the worst-case time complexity of searching in a balanced BST?');
 });

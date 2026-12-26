@@ -251,22 +251,49 @@
   }
 
   /**
-   * Extract the group question label for a radio button group (e.g. "Are you open to occasional work travel?"),
-   * avoiding the individual option's own label text ("Yes" / "No").
+   * Extract the group question label for a radio button group (e.g. "Are you open to occasional work travel?"
+   * or "1. What is the worst-case time complexity...?"), avoiding option labels ("Yes", "O(1)") and category tags.
    */
   function getRadioGroupLabel(el) {
-    const container = el.closest && el.closest('fieldset, .field, .form-group, .form-field, [data-field], .input-group, .question');
-    if (container && typeof container.querySelectorAll === 'function') {
-      const candidates = container.querySelectorAll('legend, label, .label, .field-label, .question-title');
-      for (const lbl of candidates) {
-        const forAttr = typeof lbl.getAttribute === 'function' ? lbl.getAttribute('for') : '';
-        // Skip option labels bound to a specific radio input
-        if (forAttr) continue;
-        if (lbl.contains && lbl.contains(el)) continue;
-        const txt = cleanText(lbl.textContent);
-        if (txt && txt.length >= 2 && txt.length <= 160) return txt;
+    const radioName = el.getAttribute && el.getAttribute('name');
+
+    // Find the tightest ancestor container that wraps ONLY this radio group (not multiple questions)
+    let singleGroupContainer = el.closest && el.closest('fieldset, .field, .form-group, .form-field, [data-field], .input-group, .question, .question-card, .mcq-card');
+    if (!singleGroupContainer && el.parentElement) {
+      let curr = el.parentElement;
+      for (let depth = 0; depth < 5 && curr && curr.nodeType === 1 && curr.tagName !== 'FORM' && curr.tagName !== 'BODY'; depth++) {
+        if (radioName && curr.querySelectorAll) {
+          const allRadios = Array.from(curr.querySelectorAll('input[type="radio"]'));
+          const distinctNames = new Set(allRadios.map((r) => r.getAttribute('name') || ''));
+          if (distinctNames.size === 1 && allRadios.length >= 2) {
+            singleGroupContainer = curr;
+          } else if (distinctNames.size > 1) {
+            break;
+          }
+        }
+        curr = curr.parentElement;
       }
     }
+
+    if (singleGroupContainer && typeof singleGroupContainer.querySelectorAll === 'function') {
+      const candidates = singleGroupContainer.querySelectorAll(
+        'legend, h1, h2, h3, h4, h5, h6, p, .question-title, .question-text, .prompt, .field-label, .label, label'
+      );
+      let best = '';
+      for (const node of candidates) {
+        const forAttr = typeof node.getAttribute === 'function' ? node.getAttribute('for') : '';
+        if (forAttr) continue;
+        if (node.contains && node.contains(el)) continue;
+        if (node.querySelector && node.querySelector('input[type="radio"]')) continue;
+        const txt = cleanText(node.textContent);
+        if (!txt || txt.length < 4 || txt.length > 400) continue;
+        // Prefer actual questions (contains '?', starts with number, or longer text) over short category tags like "DSA • Time Complexity"
+        if (txt.includes('?') || /^\d+[\.)]\s+/.test(txt)) return txt;
+        if (!best || txt.length > best.length) best = txt;
+      }
+      if (best) return best;
+    }
+
     return getNearbyVisualLabel(el);
   }
 
