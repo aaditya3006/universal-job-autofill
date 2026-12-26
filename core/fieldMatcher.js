@@ -57,7 +57,8 @@
    * Open-ended written questions eligible for optional Gemini drafting (with approval).
    */
   const OPEN_ENDED_PATTERNS = [
-    /\btell\s+us\s+about\s+yourself\b/i,
+    /\btell\s+(us|me)\s+about\s+yourself\b/i,
+    /\b(introduce\s+yourself|about\s+yourself|about\s+me)\b/i,
     /\bwhy\s+do\s+you\s+want\s+to\s+join\b/i,
     /\bwhy\s+(are\s+you\s+interested|this\s+role|this\s+position|our\s+company)\b/i,
     /\bwhere\s+do\s+you\s+see\s+yourself\b/i,
