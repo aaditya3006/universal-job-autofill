@@ -76,12 +76,13 @@ async function handleGeminiDraft(payload) {
   const result = await self.UJA.gemini.generateAnswer({ apiKey, model, prompt });
   if (!result.ok) return result;
 
+  const cleanText = self.UJA.promptBuilder.sanitizeDraft(result.text, { maxChars, maxWords });
   return {
     ok: true,
-    text: result.text,
+    text: cleanText,
     model: result.model,
-    wordCount: self.UJA.promptBuilder.countWords(result.text),
-    charCount: result.text.length,
+    wordCount: self.UJA.promptBuilder.countWords(cleanText),
+    charCount: cleanText.length,
     factsUsed: Object.keys(safeFacts).filter((k) => {
       const v = safeFacts[k];
       return Array.isArray(v) ? v.length > 0 : Boolean(v);
@@ -121,9 +122,10 @@ async function handleGeminiDraftBatch(payload) {
     '- Vary sentence length naturally and use contractions where natural (I\'ve, I\'m, I\'d).',
     '- Mention concrete details from the candidate\'s real projects/experience/achievements when relevant.',
     '- AVOID AI clichés ("I am thrilled", "leverage my skills", "testament to", "delve into", "aligns seamlessly", "foster innovation", "hit the ground running").',
+    '- Plain text ONLY: NEVER use Markdown formatting (**bold**, *italic*, # headings, backticks, or bullet symbols).',
     '- Do NOT invent dates, achievements, skills, employers, or qualifications.',
     '- Do NOT include phone numbers, email, residential addresses, or placeholders.',
-    '- Respect each question\'s maxChars / maxWords if > 0; otherwise keep each answer concise (60-120 words).',
+    '- Strictly respect each question\'s maxChars / maxWords if > 0; otherwise keep each answer concise (60-120 words).',
     '- Return a JSON array with an entry for EVERY question: [{ "uid": string, "answer": string }].',
     '',
     ctxCompany ? `Company: ${ctxCompany}` : '',
@@ -142,10 +144,15 @@ async function handleGeminiDraftBatch(payload) {
     return { ok: false, drafts: {}, error: result.error || 'Batch draft failed.' };
   }
 
+  const qByUid = new Map(eligible.map((q) => [q.uid, q]));
   const drafts = {};
   for (const item of result.data) {
     if (item && item.uid && typeof item.answer === 'string' && item.answer.trim()) {
-      drafts[item.uid] = item.answer.trim();
+      const q = qByUid.get(item.uid) || {};
+      drafts[item.uid] = self.UJA.promptBuilder.sanitizeDraft(item.answer, {
+        maxChars: q.maxChars || 0,
+        maxWords: q.maxWords || 0
+      });
     }
   }
   return { ok: true, drafts, model: result.model };

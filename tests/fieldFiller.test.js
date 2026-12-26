@@ -125,3 +125,13 @@ test('typeTextRealtimeAsync types value progressively and fires input/change/blu
   assert.ok(input.events.includes('change'));
   assert.ok(input.events.includes('blur'));
 });
+
+test('promptBuilder.sanitizeDraft strips markdown bold/bullets and enforces maxChars/maxWords', () => {
+  const cleaned = promptBuilder.sanitizeDraft('**AI & Data Workflows:**\n- Built `FastAPI` pipelines and *Spring Boot* APIs.', { maxChars: 60 });
+  assert.strictEqual(cleaned.includes('**'), false);
+  assert.strictEqual(cleaned.includes('`'), false);
+  assert.ok(cleaned.length <= 60);
+
+  const wordLimited = promptBuilder.sanitizeDraft('One two three four five six seven', { maxWords: 4 });
+  assert.strictEqual(wordLimited, 'One two three four');
+});

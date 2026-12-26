@@ -473,16 +473,18 @@
   /**
    * Detect character or word limits on textareas/inputs.
    */
-  function detectLimits(el, helpText) {
+  function detectLimits(el, helpText, labelText, placeholder) {
     let maxChars = 0;
     let maxWords = 0;
     const ml = el.getAttribute('maxlength');
     if (ml && /^\d+$/.test(ml)) maxChars = Number(ml);
 
-    const charMatch = (helpText || '').match(/(?:max(?:imum)?|up to|limit(?: of)?)\s*(\d+)\s*(?:char|character)/i);
+    const combined = `${helpText || ''} ${labelText || ''} ${placeholder || ''}`;
+    const charMatch = combined.match(/(?:max(?:imum)?|up to|limit(?: of)?)\s*(\d+)\s*(?:char|character)/i)
+      || combined.match(/\b\d+\s*\/\s*(\d+)\s*(?:char|characters)?\b/i);
     if (!maxChars && charMatch) maxChars = Number(charMatch[1]);
 
-    const wordMatch = (helpText || '').match(/(?:max(?:imum)?|up to|limit(?: of)?)\s*(\d+)\s*word/i);
+    const wordMatch = combined.match(/(?:max(?:imum)?|up to|limit(?: of)?)\s*(\d+)\s*word/i);
     if (wordMatch) maxWords = Number(wordMatch[1]);
 
     return { maxChars, maxWords };
@@ -533,7 +535,7 @@
       }
     }
     if (!primaryLabel) primaryLabel = `Field ${index + 1}`;
-    const limits = detectLimits(el, helpText);
+    const limits = detectLimits(el, helpText, primaryLabel, placeholder);
 
     const descriptor = {
       uid: `uja-field-${index}`,

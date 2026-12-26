@@ -25,6 +25,37 @@
     return String(text || '').trim().split(/\s+/).filter(Boolean).length;
   }
 
+  function stripMarkdown(text) {
+    return String(text || '')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/__(.*?)__/g, '$1')
+      .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1$2')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/^\s*[-*•]\s+/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function sanitizeDraft(text, { maxChars = 0, maxWords = 0 } = {}) {
+    let out = stripMarkdown(text);
+    if (maxWords > 0) {
+      const words = out.split(/\s+/).filter(Boolean);
+      if (words.length > maxWords) {
+        out = words.slice(0, maxWords).join(' ');
+      }
+    }
+    if (maxChars > 0 && out.length > maxChars) {
+      out = out.slice(0, maxChars);
+      const lastSpace = out.lastIndexOf(' ');
+      if (lastSpace > Math.floor(maxChars * 0.6)) {
+        out = out.slice(0, lastSpace);
+      }
+      out = out.trim();
+    }
+    return out;
+  }
+
   function buildPrompt({ question, maxChars = 0, maxWords = 0, jobTitle = '', jobDescription = '', companyName = '', safeFacts = {} }) {
     const limits = [];
     if (maxWords > 0) limits.push(`Maximum ${maxWords} words.`);
@@ -38,9 +69,10 @@
       '- Mention concrete details from the candidate\'s real work (e.g., specific project names, technologies, or hackathon/internship experience) when relevant.',
       '- AVOID robotic AI clichés such as: "I am thrilled", "I am eager to leverage", "testament to", "delve into", "aligns seamlessly", "foster innovation", "dynamic environment", "hit the ground running", or bulleted lists unless asked.',
       '- Specific to the company and role when provided.',
+      '- Plain text ONLY: NEVER use Markdown formatting (**bold**, *italic*, # headings, backticks, or bullet lists).',
       '- Do NOT invent dates, achievements, skills, employers, or qualifications.',
       '- Do NOT include phone numbers, email, addresses, or placeholders.',
-      limits.length ? `Length constraint: ${limits.join(' ')}` : 'Length: concise and natural (around 60-120 words).',
+      limits.length ? `Strict length limit: ${limits.join(' ')} Never exceed it.` : 'Length: concise and natural (around 60-120 words).',
       '',
       `Question: ${question}`,
       companyName ? `Company: ${companyName}` : '',
@@ -57,7 +89,9 @@
   UJA.promptBuilder = {
     isEligibleForGemini,
     buildPrompt,
-    countWords
+    countWords,
+    stripMarkdown,
+    sanitizeDraft
   };
 
   if (typeof module !== 'undefined' && module.exports) {
