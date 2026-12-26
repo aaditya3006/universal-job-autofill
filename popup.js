@@ -308,6 +308,7 @@ async function handleScan() {
           if (appliedRes && appliedRes.ok) {
             res.preview = appliedRes.preview;
             res.stats = { ...res.stats, ...appliedRes.stats };
+            res.geminiCandidates = [];
             lastScanResult = res;
             el('matchedCount').textContent = String(res.stats.matched);
             el('reviewCount').textContent = String(res.stats.needsReview);
@@ -394,6 +395,30 @@ function renderPreview() {
 async function handleFill() {
   if (!currentTab || !currentTab.id || !loadedProfile) return;
   el('fillBtn').disabled = true;
+
+  // If there are unresolved paraphrased fields or technical MCQs, ask Gemini before filling
+  if (lastScanResult && Array.isArray(lastScanResult.geminiCandidates) && lastScanResult.geminiCandidates.length > 0) {
+    showMessage(`Solving ${lastScanResult.geminiCandidates.length} question(s) with Gemini...`, '');
+    try {
+      const gemRes = await chrome.runtime.sendMessage({
+        type: 'UJA_GEMINI_MATCH_FIELDS',
+        payload: { fields: lastScanResult.geminiCandidates }
+      });
+      if (gemRes && gemRes.ok && Array.isArray(gemRes.matches) && gemRes.matches.length > 0) {
+        const appliedRes = await chrome.tabs.sendMessage(currentTab.id, {
+          type: 'UJA_APPLY_GEMINI_MATCHES',
+          matches: gemRes.matches
+        });
+        if (appliedRes && appliedRes.ok) {
+          lastScanResult.preview = appliedRes.preview;
+          lastScanResult.stats = { ...lastScanResult.stats, ...appliedRes.stats };
+          lastScanResult.geminiCandidates = [];
+        }
+      }
+    } catch (_) {
+      // Continue filling matched fields
+    }
+  }
 
   const aiDrafts = {};
   const aiItems = lastScanResult && Array.isArray(lastScanResult.preview)
