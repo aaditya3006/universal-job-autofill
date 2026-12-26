@@ -14,6 +14,8 @@
             --muted: #8b949e;
             --accent: #00c875;
             --accent-glow: rgba(0, 200, 117, 0.18);
+            --warn: #d29922;
+            --danger: #f85149;
         }
 
         * {
@@ -83,12 +85,31 @@
             margin-bottom: 16px;
         }
 
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
         label {
             display: block;
             font-size: 0.88rem;
             font-weight: 500;
-            margin-bottom: 6px;
             color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .label-row label {
+            margin-bottom: 0;
+        }
+
+        .limit-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
         input[type="text"],
@@ -116,9 +137,31 @@
         }
 
         textarea {
-            min-height: 82px;
+            min-height: 86px;
             resize: vertical;
             line-height: 1.45;
+        }
+
+        .counter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .counter-row .status-ok {
+            color: var(--accent);
+        }
+
+        .counter-row .status-warn {
+            color: var(--warn);
+        }
+
+        .counter-row .status-danger {
+            color: var(--danger);
         }
 
         .radio-group {
@@ -219,7 +262,7 @@
     <div class="container">
         <header>
             <h1>HR Screening & Interview Form</h1>
-            <p>Candidate background, availability, and standard HR questions</p>
+            <p>Candidate background, availability, and standard HR questions with live word & character counts</p>
         </header>
 
         <form id="hrForm">
@@ -227,19 +270,21 @@
             <div class="grid">
                 <div class="field">
                     <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" placeholder="Aditya Raj" required />
+                    <input type="text" id="fullName" name="fullName" placeholder="Aditya Raj" maxlength="80" required />
                 </div>
                 <div class="field">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" placeholder="211adityaraj@gmail.com" required />
+                    <input type="email" id="email" name="email" placeholder="211adityaraj@gmail.com" maxlength="100"
+                        required />
                 </div>
                 <div class="field">
                     <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="+91 97710 68761" required />
+                    <input type="tel" id="phone" name="phone" placeholder="+91 97710 68761" maxlength="20" required />
                 </div>
                 <div class="field">
                     <label for="location">Current City & State</label>
-                    <input type="text" id="location" name="location" placeholder="Greater Noida, Uttar Pradesh" />
+                    <input type="text" id="location" name="location" placeholder="Greater Noida, Uttar Pradesh"
+                        maxlength="100" />
                 </div>
             </div>
 
@@ -266,7 +311,8 @@
                 </div>
                 <div class="field">
                     <label for="expectedCtc">Expected Compensation (INR / USD)</label>
-                    <input type="text" id="expectedCtc" name="expectedCtc" placeholder="e.g., 6 LPA or Negotiable" />
+                    <input type="text" id="expectedCtc" name="expectedCtc" placeholder="e.g., 6 LPA or Negotiable"
+                        maxlength="50" />
                 </div>
                 <div class="field">
                     <label>Are you willing to relocate?</label>
@@ -313,46 +359,96 @@
             </div>
 
             <div class="section-title">HR Interview Questions</div>
+
             <div class="field">
-                <label for="intro">1. Tell me about yourself.</label>
-                <textarea id="intro" name="intro"
+                <div class="label-row">
+                    <label for="intro">1. Tell me about yourself.</label>
+                    <span class="limit-badge">Max 150 words / 800 chars</span>
+                </div>
+                <textarea id="intro" name="intro" data-max-words="150" maxlength="800"
                     placeholder="Brief summary of your education, skills, and recent projects..." required></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 150</span>
+                    <span class="char-count">Chars: 0 / 800</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="whyRole">2. Why do you want to join our company for this role?</label>
-                <textarea id="whyRole" name="whyRole"
+                <div class="label-row">
+                    <label for="whyRole">2. Why do you want to join our company for this role?</label>
+                    <span class="limit-badge">Max 120 words / 600 chars</span>
+                </div>
+                <textarea id="whyRole" name="whyRole" data-max-words="120" maxlength="600"
                     placeholder="Share what excites you about the company and the position..." required></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 120</span>
+                    <span class="char-count">Chars: 0 / 600</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="strengths">3. What are your three biggest strengths?</label>
-                <textarea id="strengths" name="strengths"
+                <div class="label-row">
+                    <label for="strengths">3. What are your three biggest strengths?</label>
+                    <span class="limit-badge">Max 100 words / 500 chars</span>
+                </div>
+                <textarea id="strengths" name="strengths" data-max-words="100" maxlength="500"
                     placeholder="List your top strengths with brief examples..."></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 100</span>
+                    <span class="char-count">Chars: 0 / 500</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="weakness">4. What is one weakness or area you are currently improving?</label>
-                <textarea id="weakness" name="weakness"
+                <div class="label-row">
+                    <label for="weakness">4. What is one weakness or area you are currently improving?</label>
+                    <span class="limit-badge">Max 80 words / 400 chars</span>
+                </div>
+                <textarea id="weakness" name="weakness" data-max-words="80" maxlength="400"
                     placeholder="Mention an area you are working on and how you are improving it..."></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 80</span>
+                    <span class="char-count">Chars: 0 / 400</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="teamwork">5. Describe an example of teamwork or handling a challenge.</label>
-                <textarea id="teamwork" name="teamwork"
+                <div class="label-row">
+                    <label for="teamwork">5. Describe an example of teamwork or handling a challenge.</label>
+                    <span class="limit-badge">Max 150 words / 800 chars</span>
+                </div>
+                <textarea id="teamwork" name="teamwork" data-max-words="150" maxlength="800"
                     placeholder="Share a situation, your action, and the result..."></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 150</span>
+                    <span class="char-count">Chars: 0 / 800</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="fiveYears">6. Where do you see yourself in five years?</label>
-                <textarea id="fiveYears" name="fiveYears"
+                <div class="label-row">
+                    <label for="fiveYears">6. Where do you see yourself in five years?</label>
+                    <span class="limit-badge">Max 100 words / 500 chars</span>
+                </div>
+                <textarea id="fiveYears" name="fiveYears" data-max-words="100" maxlength="500"
                     placeholder="Outline your short- and long-term career goals..."></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 100</span>
+                    <span class="char-count">Chars: 0 / 500</span>
+                </div>
             </div>
 
             <div class="field">
-                <label for="additionalInfo">7. Additional information or questions for the interviewer</label>
-                <textarea id="additionalInfo" name="additionalInfo"
+                <div class="label-row">
+                    <label for="additionalInfo">7. Additional information or questions for the interviewer</label>
+                    <span class="limit-badge">Max 80 words / 400 chars</span>
+                </div>
+                <textarea id="additionalInfo" name="additionalInfo" data-max-words="80" maxlength="400"
                     placeholder="Optional notes, portfolio links, or questions..."></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 80</span>
+                    <span class="char-count">Chars: 0 / 400</span>
+                </div>
             </div>
 
             <div class="actions">
@@ -371,6 +467,52 @@
         const form = document.getElementById('hrForm');
         const output = document.getElementById('output');
         const jsonPreview = document.getElementById('jsonPreview');
+        const textareas = form.querySelectorAll('textarea');
+
+        function countWords(text) {
+            const trimmed = text.trim();
+            return trimmed ? trimmed.split(/\s+/).length : 0;
+        }
+
+        function updateCounter(textarea) {
+            const maxChars = parseInt(textarea.getAttribute('maxlength'), 10) || 500;
+            const maxWords = parseInt(textarea.dataset.maxWords, 10) || 100;
+            const value = textarea.value;
+            const chars = value.length;
+            const words = countWords(value);
+
+            const counterRow = textarea.nextElementSibling;
+            const wordSpan = counterRow.querySelector('.word-count');
+            const charSpan = counterRow.querySelector('.char-count');
+
+            wordSpan.textContent = `Words: ${words} / ${maxWords}`;
+            charSpan.textContent = `Chars: ${chars} / ${maxChars}`;
+
+            wordSpan.className = 'word-count';
+            if (words > maxWords) {
+                wordSpan.classList.add('status-danger');
+            } else if (words >= maxWords * 0.85) {
+                wordSpan.classList.add('status-warn');
+            } else if (words > 0) {
+                wordSpan.classList.add('status-ok');
+            }
+
+            charSpan.className = 'char-count';
+            if (chars >= maxChars) {
+                charSpan.classList.add('status-danger');
+            } else if (chars >= maxChars * 0.85) {
+                charSpan.classList.add('status-warn');
+            } else if (chars > 0) {
+                charSpan.classList.add('status-ok');
+            }
+        }
+
+        textareas.forEach((textarea) => {
+            textarea.addEventListener('input', () => updateCounter(textarea));
+            // Also updates counters if filled programmatically (e.g., via an autofill extension)
+            textarea.addEventListener('change', () => updateCounter(textarea));
+            updateCounter(textarea);
+        });
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -383,6 +525,7 @@
         form.addEventListener('reset', () => {
             output.style.display = 'none';
             jsonPreview.textContent = '';
+            setTimeout(() => textareas.forEach(updateCounter), 0);
         });
     </script>
 </body>

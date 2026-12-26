@@ -670,7 +670,13 @@
    */
   async function typeTextRealtimeAsync(el, value, opts = {}) {
     const { useCursor = true, isContentEditable = false } = opts;
-    const text = String(value || '');
+    // Strip any stray markdown bold/italic/heading/backtick syntax before typing into plain form boxes
+    const text = String(value || '')
+      .replace(/\*\*([\s\S]*?)\*\*/g, '$1')
+      .replace(/__([\s\S]*?)__/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/\*\*/g, '');
 
     if (useCursor && cursor && cursor.canRender(el.ownerDocument)) {
       await cursor.moveToElement(el, 'Typing...', 200);
