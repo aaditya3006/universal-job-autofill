@@ -38,7 +38,8 @@
     { re: /\b(terms\s*(and|&)\s*conditions|privacy\s*policy|i\s*agree|i\s*accept|consent|acknowledge|declaration|certify\s+that|accuracy\s+certification|background\s+check\s+authorization)\b/i, reason: 'Consent, declaration, or terms must be read and accepted manually.' },
     { re: /\b(gender|race|ethnicity|veteran|disability|self\s*identify|demographic|equal\s*opportunity|eeo|hispanic|latino|pronouns)\b/i, reason: 'Voluntary demographic disclosures are always manual.' },
     { re: /\b(date\s*of\s*birth|dob|birth\s*date)\b/i, reason: 'Sensitive personal identifier — please enter or confirm manually.' },
-    { re: /\b(pan\s*number|aadhaar|ssn|social\s*security|passport\s*number|national\s*id|government\s*id)\b/i, reason: 'Government ID numbers must be entered manually.' }
+    { re: /\b(pan\s*number|aadhaar|ssn|social\s*security|passport\s*number|national\s*id|government\s*id)\b/i, reason: 'Government ID numbers must be entered manually.' },
+    { re: /\b(captcha|type\s+below\s+image\s+text|security\s+code|human\s+verification)\b/i, reason: 'CAPTCHA must be entered manually.' }
   ];
 
   /**
@@ -280,7 +281,7 @@
     {
       key: 'university',
       context: 'education',
-      aliases: ['university', 'college', 'institution', 'college name', 'university name', 'institute name', 'alma mater'],
+      aliases: ['university', 'college', 'institution', 'institute', 'institute school', 'college name', 'university name', 'institute name', 'alma mater'],
       paths: [
         'candidateProfile.education[{i}].university',
         'candidateProfile.education[{i}].institution',
@@ -304,7 +305,7 @@
     {
       key: 'branch',
       context: 'education',
-      aliases: ['branch', 'major', 'field of study', 'specialization', 'stream', 'discipline', 'department'],
+      aliases: ['branch', 'major', 'major department', 'field of study', 'specialization', 'stream', 'discipline', 'department'],
       paths: [
         'candidateProfile.education[{i}].branch',
         'candidateProfile.education[{i}].fieldOfStudy',
@@ -328,10 +329,11 @@
     {
       key: 'graduationYear',
       context: 'education',
-      aliases: ['graduation year', 'year of graduation', 'passing year', 'expected graduation', 'expected graduation year', 'completion year', 'year of passing'],
+      aliases: ['graduation year', 'year of graduation', 'passing year', 'expected graduation', 'expected graduation year', 'completion year', 'year of passing', 'end year', 'to year'],
       paths: [
         'candidateProfile.education[{i}].graduationYear',
         'candidateProfile.education[{i}].expectedGraduationYear',
+        'candidateProfile.education[{i}].completionYear',
         'candidateProfile.education[{i}].endYear',
         'candidateProfile.education[{i}].endDate'
       ],
@@ -350,8 +352,25 @@
       context: 'education',
       aliases: ['end date', 'to date', 'completion date', 'graduation date'],
       requiresContext: 'education',
-      paths: ['candidateProfile.education[{i}].endDate', 'candidateProfile.education[{i}].graduationDate', 'candidateProfile.education[{i}].graduationYear'],
+      paths: [
+        'candidateProfile.education[{i}].endDate',
+        'candidateProfile.education[{i}].graduationDate',
+        'candidateProfile.education[{i}].expectedGraduationYear',
+        'candidateProfile.education[{i}].completionYear',
+        'candidateProfile.education[{i}].graduationYear'
+      ],
       transform: 'date'
+    },
+    {
+      key: 'currentlyPursuing',
+      context: 'education',
+      aliases: ['currently pursuing', 'pursuing', 'in progress', 'currently studying'],
+      transform: 'boolean',
+      computed: (profile, idx) => {
+        const st = pm.getByPath(profile, `candidateProfile.education[${idx || 0}].status`);
+        if (!pm.isSupplied(st)) return '';
+        return /pursuing|ongoing|current|in\s*progress/i.test(String(st)) ? 'true' : 'false';
+      }
     },
     // Work Experience (supports repeating blockIndex)
     {
@@ -368,9 +387,10 @@
     {
       key: 'designation',
       context: 'workExperience',
-      aliases: ['job title', 'designation', 'role', 'position', 'role title', 'current title', 'current designation'],
+      aliases: ['job title', 'designation', 'role', 'position', 'role title', 'current title', 'current designation', 'occupation', 'occupation title', 'current job title'],
       paths: [
         'candidateProfile.workExperience[{i}].title',
+        'candidateProfile.workExperience[{i}].jobTitle',
         'candidateProfile.workExperience[{i}].designation',
         'candidateProfile.workExperience[{i}].role'
       ],
@@ -408,9 +428,20 @@
     {
       key: 'responsibilities',
       context: 'workExperience',
-      aliases: ['responsibilities', 'job description', 'work description', 'summary of role', 'achievements in role'],
+      aliases: ['responsibilities', 'job description', 'work description', 'summary', 'summary of role', 'achievements in role'],
       requiresContext: 'workExperience',
       paths: ['candidateProfile.workExperience[{i}].responsibilities', 'candidateProfile.workExperience[{i}].description']
+    },
+    {
+      key: 'currentlyWorking',
+      context: 'workExperience',
+      aliases: ['i currently work here', 'currently working', 'current role', 'presently working'],
+      transform: 'boolean',
+      computed: (profile, idx) => {
+        const cw = pm.getByPath(profile, `candidateProfile.workExperience[${idx || 0}].currentlyWorking`);
+        if (!pm.isSupplied(cw)) return '';
+        return /^(yes|true|1)$/i.test(String(cw).trim()) ? 'true' : 'false';
+      }
     },
     // Skills
     {
@@ -576,6 +607,8 @@
   function matchQuestionBank(field, profile) {
     if (!profile || !Array.isArray(profile.questionBank)) return null;
     const normLabel = normalize(field.label);
+    // Never match synthetic fallback labels like "Field 1", "Field 5" against questionBank
+    if (/^field\s*\d+$/.test(normLabel)) return null;
     const normName = normalize(field.name);
     const normId = normalize(field.id);
     const normPlaceholder = normalize(field.placeholder);
@@ -828,6 +861,8 @@
     }
 
     // 7. Canonical semantic/alias/context matching
+    // Never match non-boolean canonical text rules onto a checkbox control
+    const isCheckbox = field.controlType === 'checkbox';
     const normLabel = normalize(field.label);
     const normPlaceholder = normalize(field.placeholder);
     const normName = normalize(field.name);
@@ -839,6 +874,7 @@
 
     for (const rule of CANONICAL_RULES) {
       if (rule.isResumeField) continue;
+      if (isCheckbox && !['checkbox', 'boolean'].includes(rule.transform)) continue;
       if (rule.exclude && rule.exclude.test(combinedText)) continue;
 
       // Context requirement check

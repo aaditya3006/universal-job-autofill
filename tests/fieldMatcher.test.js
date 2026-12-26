@@ -136,3 +136,58 @@ test('Distinguishes Address Line 1 and Address Line 2 and supports learned custo
   assert.strictEqual(line2After.status, 'ready');
   assert.strictEqual(line2After.proposedValue, 'Sector Alpha 2');
 });
+
+test('Prevents Field N collision, marks CAPTCHA manual, and filters Zoho Recruit ephemeral IDs', () => {
+  const fd = require('../core/fieldDetector');
+  assert.strictEqual(fd.isEphemeralId('rec-form_33873000000003149'), true);
+  assert.strictEqual(fd.isEphemeralId('33873000000135037_1'), true);
+  assert.strictEqual(fd.isEphemeralId('inputId'), true);
+  assert.strictEqual(fd.isEphemeralId('Field 5'), true);
+  assert.strictEqual(fd.isEphemeralId('firstName'), false);
+
+  const profileWithJunk = {
+    ...profile,
+    questionBank: [
+      { key: 'field5', label: 'Field 5', aliases: ['Field 5'], valuePath: 'candidateProfile.customFields.field5', status: 'ready' }
+    ],
+    candidateProfile: {
+      ...profile.candidateProfile,
+      customFields: { field5: 'NO' }
+    }
+  };
+  const field5Match = fm.matchField({ label: 'Field 5', controlType: 'custom-combobox' }, profileWithJunk);
+  assert.strictEqual(field5Match.status, 'not_found');
+
+  const captchaMatch = fm.matchField({ label: 'Type below image text', controlType: 'text' }, profileWithJunk);
+  assert.strictEqual(captchaMatch.status, 'manual');
+});
+
+test('Uses education[0] for Graduation and education[1] for Senior Secondary with completionYear & pursuing checkboxes', () => {
+  const eduProfile = {
+    candidateProfile: {
+      education: [
+        { degree: "Bachelor's Degree", institution: 'NIET', expectedGraduationYear: '2027', status: 'Pursuing' },
+        { degree: 'Class 12 / Higher Secondary', institution: '', completionYear: '2022', result: '70' }
+      ],
+      workExperience: [
+        { jobTitle: 'LLM Post-Trainer', company: 'ethara.ai', currentlyWorking: 'No' }
+      ]
+    }
+  };
+
+  const deg0 = fm.matchField({ label: 'Degree', controlType: 'text', section: 'Educational Details', blockType: 'education', blockIndex: 0 }, eduProfile);
+  const yr0 = fm.matchField({ label: 'End Year', controlType: 'text', section: 'Educational Details', blockType: 'education', blockIndex: 0 }, eduProfile);
+  const pur0 = fm.matchField({ label: 'Currently pursuing', controlType: 'checkbox', section: 'Educational Details', blockType: 'education', blockIndex: 0 }, eduProfile);
+
+  assert.strictEqual(deg0.proposedValue, "Bachelor's Degree");
+  assert.strictEqual(yr0.proposedValue, '2027');
+  assert.strictEqual(pur0.proposedValue, 'true');
+
+  const deg1 = fm.matchField({ label: 'Degree', controlType: 'text', section: 'Educational Details', blockType: 'education', blockIndex: 1 }, eduProfile);
+  const yr1 = fm.matchField({ label: 'Completion Year', controlType: 'text', section: 'Educational Details', blockType: 'education', blockIndex: 1 }, eduProfile);
+  assert.strictEqual(deg1.proposedValue, 'Class 12 / Higher Secondary');
+  assert.strictEqual(yr1.proposedValue, '2022');
+
+  const cw = fm.matchField({ label: 'I currently work here', controlType: 'checkbox', section: 'Experience Details', blockType: 'workExperience', blockIndex: 0 }, eduProfile);
+  assert.strictEqual(cw.proposedValue, 'false');
+});

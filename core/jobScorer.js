@@ -212,16 +212,33 @@
     }
     checkCategory('Location & Auth', locTerms);
 
+    // Role & Domain Relevance (matches job title / role keywords against candidate's profile)
+    const roleTerms = [];
+    if (cp.careerPreferences && Array.isArray(cp.careerPreferences.availabilityType)) {
+      for (const a of cp.careerPreferences.availabilityType) {
+        if (/intern/i.test(a)) roleTerms.push('Intern', 'Internship');
+        if (/full[- ]?time/i.test(a)) roleTerms.push('Full time', 'Full-time');
+      }
+    }
+    if (cp.professionalSummary) {
+      for (const kw of ['Software', 'Backend', 'Full-stack', 'Developer', 'Development', 'Data', 'AI', 'Engineering']) {
+        if (termMatches(normText(cp.professionalSummary), kw, cp.professionalSummary)) roleTerms.push(kw);
+      }
+    }
+    checkCategory('Role & Domain', roleTerms);
+
     const profileMatchedCount = profileBreakdown.reduce((sum, c) => sum + c.matched, 0);
     const profileTotalCount = profileBreakdown.reduce((sum, c) => sum + c.total, 0);
 
-    const skillRatio = skills.length > 0 ? matchedSkills.length / skills.length : 0;
+    // Realistic skill denominator: a typical JD only lists ~6-10 skills, not all 45+ skills on a full resume.
+    const skillTarget = skills.length > 0 ? Math.min(skills.length, Math.max(6, matchedSkills.length + 2)) : 0;
+    const skillRatio = skillTarget > 0 ? Math.min(1, matchedSkills.length / skillTarget) : 0;
     const profileRatio = profileTotalCount > 0 ? profileMatchedCount / profileTotalCount : 0;
 
-    // Weighted selection chance: 60% skills match + 40% profile attributes match
+    // Weighted selection chance: 55% skills match + 45% role & profile attributes match
     let chancePercent = 0;
     if (skills.length > 0 && profileTotalCount > 0) {
-      chancePercent = Math.round((skillRatio * 0.6 + profileRatio * 0.4) * 100);
+      chancePercent = Math.round((skillRatio * 0.55 + profileRatio * 0.45) * 100);
     } else if (skills.length > 0) {
       chancePercent = Math.round(skillRatio * 100);
     } else if (profileTotalCount > 0) {

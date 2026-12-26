@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '2.1.0';
+  const CONTENT_VERSION = '2.4.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }
@@ -60,6 +60,8 @@
         const f = m.field || {};
         if (!f.uid || f.controlType === 'file' || f.controlType === 'password') continue;
         if (m.status === 'manual' || m.action === 'manual' || m.action === 'ai_draft') continue;
+        if (/^field\s*\d+$/i.test(String(f.label || '').trim())) continue;
+        if (/captcha|below\s+image\s+text/i.test(String(f.label || ''))) continue;
         if (m.key === 'review' && /previously|prior|referral|how\s+did\s+you\s+hear|payroll|former\s+employee/i.test(f.label || '')) continue;
 
         const optionTexts = Array.isArray(f.options)

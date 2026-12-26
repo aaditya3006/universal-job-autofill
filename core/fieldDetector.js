@@ -109,6 +109,12 @@
     // Generic auto-generated numeric/UUID IDs
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return true;
     if (/^(input|select|field|el|mui|radix|downshift)[-_]?\d+$/i.test(s)) return true;
+    // Generic placeholder IDs used by component libraries (e.g. Zoho Lyte "inputId")
+    if (/^(input|select|field|text|dropdown|combo|control|widget)(id|name|box|el)?$/i.test(s)) return true;
+    // Zoho Recruit / ATS generated numeric IDs (e.g. rec-form_33873000000003149, 33873000000135037_1)
+    if (/^rec-form[-_]\d+$/i.test(s)) return true;
+    if (/^\d{8,}(_\d+)?$/.test(s)) return true;
+    if (/^field[-_\s]?\d+$/i.test(s)) return true;
     return false;
   }
 
@@ -140,17 +146,19 @@
    */
   function getNearbyVisualLabel(el) {
     let curr = el;
-    for (let depth = 0; depth < 4 && curr && curr.nodeType === 1; depth++) {
+    for (let depth = 0; depth < 6 && curr && curr.nodeType === 1; depth++) {
       let prev = curr.previousElementSibling;
       let hops = 0;
-      while (prev && hops < 2) {
+      while (prev && hops < 3) {
         const tag = (prev.tagName || '').toUpperCase();
-        if (['LABEL', 'SPAN', 'DIV', 'P', 'LEGEND', 'H3', 'H4', 'H5', 'H6', 'STRONG'].includes(tag)) {
+        if (['LABEL', 'SPAN', 'DIV', 'P', 'LEGEND', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'CRUX-LABEL', 'LYTE-LABEL'].includes(tag)) {
           // Skip containers that hold form controls themselves
           const hasControls = prev.querySelector && prev.querySelector('input, select, textarea');
           if (!hasControls) {
             const txt = cleanText(prev.textContent);
-            if (txt && txt.length >= 2 && txt.length <= 45) return txt;
+            if (txt && txt.length >= 2 && txt.length <= 65 && !/^(clear|collapse|delete\d*|add\s*more|browse|none|-none-|₹|\(\+\d+\))$/i.test(txt)) {
+              return txt;
+            }
           }
         }
         prev = prev.previousElementSibling;
@@ -162,7 +170,8 @@
   }
 
   /**
-   * Find associated <label> text for a control.
+   * Find associated <label> text for a control across standard HTML and ATS/custom web components
+   * (including Zoho Recruit's crux- and lyte- wrappers and crc-form-row containers).
    */
   function getLabelText(el) {
     const doc = el.ownerDocument;
@@ -177,16 +186,67 @@
       const txt = cleanText(clone.textContent);
       if (txt) return txt;
     }
-    // Check nearest form-group container for a label
-    const container = el.closest && el.closest('.field, .form-group, .form-field, [data-field], .input-group, td, li');
-    if (container) {
-      const lbl = container.querySelector('label, .label, .field-label, legend');
-      if (lbl && !lbl.contains(el)) {
-        const txt = cleanText(lbl.textContent);
-        if (txt && txt.length <= 80) return txt;
+
+    // Check explicit label data attributes
+    if (el.getAttribute) {
+      const dataLbl = el.getAttribute('data-label') || el.getAttribute('data-field-label') || el.getAttribute('data-placeholder') || '';
+      const cleaned = cleanText(dataLbl);
+      if (cleaned && cleaned.length >= 2 && cleaned.length <= 80 && !/^-none-$/i.test(cleaned)) {
+        return cleaned;
       }
     }
-    // Fallback to nearby visual label above paired controls (e.g. From / To above Month & Year selects)
+
+    // For checkboxes, check immediate next sibling text (e.g. "Currently pursuing", "I currently work here")
+    const type = (el.getAttribute && el.getAttribute('type') || '').toLowerCase();
+    if (type === 'checkbox') {
+      if (el.nextElementSibling) {
+        const sibTxt = cleanText(el.nextElementSibling.textContent);
+        if (sibTxt && sibTxt.length >= 2 && sibTxt.length <= 80) return sibTxt;
+      }
+      if (el.parentElement && el.parentElement.querySelectorAll) {
+        const sameInputs = el.parentElement.querySelectorAll('input:not([type="hidden"]), textarea, select').length;
+        if (sameInputs === 1) {
+          const clone = el.parentElement.cloneNode(true);
+          if (clone.querySelectorAll) clone.querySelectorAll('input, select, textarea, button').forEach((n) => n.remove());
+          const pTxt = cleanText(clone.textContent);
+          if (pTxt && pTxt.length >= 2 && pTxt.length <= 80) return pTxt;
+        }
+      }
+      // Never walk up to a multi-field section container for a checkbox
+      return '';
+    }
+
+    // Check nearest SINGLE-field form-group / ATS row container (never hijack a whole section's first label!)
+    const rowSelector = [
+      '.field', '.form-group', '.form-field', '[data-field]', '.input-group', 'td', 'li',
+      '.crc-form-row', '.zc-field', '.form-row', '.field-row', '.rec-field', '.lyteField',
+      '.lyte-field', '.crc-rec-form-field',
+      'crux-text-component', 'crux-email-component', 'crux-phone-component',
+      'crux-picklist-component', 'crux-textarea-component', 'crux-checkbox-component',
+      'crux-number-component', 'lyte-input', 'lyte-dropdown'
+    ].join(', ');
+    const labelSelector = 'label, .label, .field-label, .crc-form-label, .zc-label, .lyteLabel, crux-label, legend';
+
+    let curr = el;
+    for (let i = 0; i < 4 && curr && curr.closest; i++) {
+      const container = curr.closest(rowSelector);
+      if (!container) break;
+      // Guard: stop walking up if this container holds more than 2 controls (it's a whole section/block, not a single field!)
+      const controlCount = container.querySelectorAll
+        ? container.querySelectorAll('input:not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea, select').length
+        : 1;
+      if (controlCount > 2) break;
+      const lbl = container.querySelector && container.querySelector(labelSelector);
+      if (lbl && !lbl.contains(el)) {
+        const txt = cleanText(lbl.textContent);
+        if (txt && txt.length >= 2 && txt.length <= 80 && !/^-none-$/i.test(txt)) {
+          return txt;
+        }
+      }
+      curr = container.parentElement;
+    }
+
+    // Fallback to nearby visual label above/beside the control
     return getNearbyVisualLabel(el);
   }
 
@@ -282,6 +342,15 @@
       });
       const idx = siblings.indexOf(block);
       if (idx >= 0) blockIndex = idx;
+    }
+
+    // Fallback: detect _1, _2, _3 repeating suffix on ATS IDs (e.g. Zoho Recruit 33873000000135037_2)
+    if (blockIndex === 0) {
+      const elId = (el.id || el.getAttribute && el.getAttribute('name') || '').trim();
+      const suffixMatch = elId.match(/_([1-9]\d*)$/);
+      if (suffixMatch) {
+        blockIndex = Number(suffixMatch[1]) - 1;
+      }
     }
 
     return { blockType, blockIndex, blockElement: block };
