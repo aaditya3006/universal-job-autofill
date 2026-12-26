@@ -309,6 +309,7 @@
     {
       key: 'branch',
       context: 'education',
+      requiresContext: 'education',
       aliases: ['branch', 'major', 'major department', 'field of study', 'specialization', 'stream', 'discipline', 'department'],
       paths: [
         'candidateProfile.education[{i}].branch',

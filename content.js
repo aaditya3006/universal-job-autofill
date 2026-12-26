@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '3.2.0';
+  const CONTENT_VERSION = '3.3.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }
@@ -65,7 +65,9 @@
         if (m.key === 'review' && /previously|prior|referral|how\s+did\s+you\s+hear|payroll|former\s+employee/i.test(f.label || '')) continue;
 
         const optionTexts = Array.isArray(f.options)
-          ? f.options.filter((o) => !o.disabled && String(o.text || o.label || '').trim() !== '' && o.value !== '').map((o) => String(o.text || o.label).trim())
+          ? f.options
+            .filter((o) => !o.disabled && String(o.text || o.label || '').trim() !== '' && (f.controlType !== 'select' || o.value !== ''))
+            .map((o) => String(o.text || o.label).trim())
           : [];
 
         const isUnmatched = m.status === 'not_found' || (m.status === 'needs_decision' && !m.proposedValue);

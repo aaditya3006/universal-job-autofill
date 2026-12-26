@@ -232,7 +232,11 @@ async function handleGeminiMatchFields(payload) {
   ].join('\n');
 
   const result = await self.UJA.gemini.generateJson({ apiKey, model, prompt });
-  if (!result.ok || !Array.isArray(result.data)) {
+  const rawList = Array.isArray(result.data)
+    ? result.data
+    : (result.data && (result.data.matches || result.data.results || result.data.answers || result.data.items)) || null;
+
+  if (!result.ok || !Array.isArray(rawList)) {
     return { ok: false, matches: [], error: result.error || 'Invalid Gemini match output.' };
   }
 
@@ -240,16 +244,30 @@ async function handleGeminiMatchFields(payload) {
   const fieldOptionsByUid = new Map(compactFields.map((f) => [f.uid, f.options]));
   const matches = [];
 
-  for (const item of result.data) {
+  for (const item of rawList) {
     if (!item || !validUids.has(item.uid)) continue;
     const conf = Number(item.confidence || 0);
-    const val = item.value !== undefined && item.value !== null ? String(item.value).trim() : '';
+    let val = item.value !== undefined && item.value !== null ? String(item.value).trim() : '';
     if (!val || conf < 0.75) continue;
 
-    // Validate option exists when options were supplied
+    // Validate option exists when options were supplied (exact first, then unambiguous match)
     const opts = fieldOptionsByUid.get(item.uid) || [];
-    if (opts.length > 0 && !opts.some((o) => o.toLowerCase().trim() === val.toLowerCase().trim())) {
-      continue;
+    if (opts.length > 0) {
+      const exactOpt = opts.find((o) => o.toLowerCase().trim() === val.toLowerCase().trim());
+      if (exactOpt) {
+        val = exactOpt;
+      } else {
+        const fuzzyOpts = opts.filter((o) => {
+          const lo = o.toLowerCase().trim();
+          const lv = val.toLowerCase().trim();
+          return lo.includes(lv) || lv.includes(lo);
+        });
+        if (fuzzyOpts.length === 1) {
+          val = fuzzyOpts[0];
+        } else {
+          continue;
+        }
+      }
     }
 
     matches.push({
