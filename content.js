@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '2.4.0';
+  const CONTENT_VERSION = '2.5.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }

@@ -31,14 +31,16 @@
     if (maxChars > 0) limits.push(`Maximum ${maxChars} characters.`);
 
     const lines = [
-      'Write an authentic, first-person response to a job application question using ONLY the verified candidate facts provided below.',
-      'Style rules:',
-      '- Natural, clear, conversational English.',
-      '- Specific to the role and company when provided.',
-      '- Concise and direct; avoid buzzwords, exaggeration, or generic corporate filler.',
+      'Write a natural, human-sounding, first-person response to this job application question using ONLY the verified candidate facts below.',
+      'Humanization & style rules:',
+      '- Sound like a real student/developer writing thoughtfully in plain, conversational English — NOT like an AI.',
+      '- Vary sentence length naturally. Use contractions where natural (I\'ve, I\'m, I\'d).',
+      '- Mention concrete details from the candidate\'s real work (e.g., specific project names, technologies, or hackathon/internship experience) when relevant.',
+      '- AVOID robotic AI clichés such as: "I am thrilled", "I am eager to leverage", "testament to", "delve into", "aligns seamlessly", "foster innovation", "dynamic environment", "hit the ground running", or bulleted lists unless asked.',
+      '- Specific to the company and role when provided.',
       '- Do NOT invent dates, achievements, skills, employers, or qualifications.',
-      '- Do NOT include contact details, addresses, or placeholders.',
-      limits.length ? `Length constraint: ${limits.join(' ')}` : 'Length: concise (about 80-150 words).',
+      '- Do NOT include phone numbers, email, addresses, or placeholders.',
+      limits.length ? `Length constraint: ${limits.join(' ')}` : 'Length: concise and natural (around 60-120 words).',
       '',
       `Question: ${question}`,
       companyName ? `Company: ${companyName}` : '',

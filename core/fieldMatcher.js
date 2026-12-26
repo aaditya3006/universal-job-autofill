@@ -60,9 +60,12 @@
     /\btell\s+us\s+about\s+yourself\b/i,
     /\bwhy\s+do\s+you\s+want\s+to\s+join\b/i,
     /\bwhy\s+(are\s+you\s+interested|this\s+role|this\s+position|our\s+company)\b/i,
+    /\bwhere\s+do\s+you\s+see\s+yourself\b/i,
+    /\bhave\s+you\s+completed\s+any\b.*\bprojects?\b/i,
+    /\bshare\s+your\s+(github|project)\b/i,
     /\bdescribe\s+(a\s+)?(technical\s+)?project\b/i,
     /\bwhat\s+are\s+your\s+(greatest\s+)?strengths\b/i,
-    /\bcareer\s+goals\b/i,
+    /\bcareer\s+goals?\b/i,
     /\bdescribe\s+a\s+(challenge|problem)\s+you\s+solved\b/i,
     /\bcover\s*letter\b/i,
     /\badditional\s+information\b/i,
@@ -443,6 +446,17 @@
         return /^(yes|true|1)$/i.test(String(cw).trim()) ? 'true' : 'false';
       }
     },
+    // Hackathons / competitions participation
+    {
+      key: 'hackathonParticipation',
+      aliases: ['participated in any hackathons', 'hackathons coding competitions', 'coding competitions', 'technical events'],
+      computed: (profile) => {
+        const ach = pm.getByPath(profile, 'candidateProfile.achievements');
+        if (!Array.isArray(ach) || ach.length === 0) return '';
+        const hasHackathon = ach.some((a) => /hackathon|coding\s*contest|competition/i.test(`${a.title || ''} ${a.description || ''}`));
+        return hasHackathon ? 'Yes' : '';
+      }
+    },
     // Skills
     {
       key: 'skills',
@@ -698,7 +712,7 @@
    * Check if a field is an open-ended written question suitable for optional Gemini drafting.
    */
   function isOpenEndedQuestion(field) {
-    if (field.controlType !== 'textarea' && field.controlType !== 'contenteditable') return false;
+    if (field.controlType !== 'textarea' && field.controlType !== 'contenteditable' && field.controlType !== 'text') return false;
     const text = `${field.label} ${field.helpText} ${field.placeholder}`;
     return OPEN_ENDED_PATTERNS.some((re) => re.test(text));
   }

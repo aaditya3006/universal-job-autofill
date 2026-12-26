@@ -41,8 +41,8 @@
         body: JSON.stringify({
           contents: [{ parts: [{ text: String(prompt || '') }] }],
           generationConfig: {
-            temperature: 0.5,
-            maxOutputTokens: 512
+            temperature: 0.65,
+            maxOutputTokens: 1500
           }
         })
       });
