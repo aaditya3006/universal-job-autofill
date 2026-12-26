@@ -665,8 +665,62 @@
   }
 
   /**
-   * Async fill wrapper used by content.js so native <select>, custom dropdowns, and Yes/No radio buttons
-   * use animated cursor takeover, open/highlight the target, choose the option, and dispatch real events.
+   * Type text in real time (character-by-character for normal inputs, fast natural bursts for long paragraphs)
+   * while moving the virtual cursor to the field and firing framework-compatible input events.
+   */
+  async function typeTextRealtimeAsync(el, value, opts = {}) {
+    const { useCursor = true, isContentEditable = false } = opts;
+    const text = String(value || '');
+
+    if (useCursor && cursor && cursor.canRender(el.ownerDocument)) {
+      await cursor.moveToElement(el, 'Typing...', 200);
+    }
+
+    if (typeof el.focus === 'function') {
+      try { el.focus(); } catch (_) {}
+    }
+    simulateClickSequence(el);
+
+    // Clear first so overwrite/typing starts cleanly
+    if (isContentEditable) el.textContent = '';
+    else setNativeValue(el, '');
+    dispatchInputEvents(el, ['input']);
+
+    // Adaptive chunk size & delay: char-by-char for short inputs, 3-char bursts for long essays
+    const len = text.length;
+    const chunkSize = len > 180 ? 4 : len > 60 ? 2 : 1;
+    const charDelay = len > 180 ? 14 : len > 60 ? 16 : 22;
+
+    for (let i = chunkSize; i <= len + chunkSize - 1; i += chunkSize) {
+      const slice = text.slice(0, Math.min(i, len));
+      if (isContentEditable) {
+        el.textContent = slice;
+      } else {
+        setNativeValue(el, slice);
+      }
+      dispatchInputEvents(el, ['input']);
+      if (i < len) {
+        await delay(charDelay);
+      }
+    }
+
+    // Ensure exact final value is committed
+    if (isContentEditable) {
+      el.textContent = text;
+    } else {
+      setNativeValue(el, text);
+    }
+    dispatchInputEvents(el, ['input', 'change', 'blur']);
+
+    if (useCursor && cursor && cursor.canRender(el.ownerDocument)) {
+      cursor.setBadge('Typed ✓');
+      await delay(90);
+    }
+  }
+
+  /**
+   * Async fill wrapper used by content.js so native <select>, custom dropdowns, Yes/No radios,
+   * and text/textarea inputs use animated cursor takeover, real-time typing, and real events.
    */
   async function fillFieldAsync(match, options = {}) {
     const field = match && match.field;
@@ -674,8 +728,9 @@
     const isSelect = field && field.controlType === 'select';
     const isRadio = field && field.controlType === 'radio';
     const isCustomDropdown = field && (field.controlType === 'custom-combobox' || field.controlType === 'custom-dropdown');
+    const isTypeable = field && ['text', 'email', 'tel', 'url', 'number', 'textarea', 'contenteditable'].includes(field.controlType);
 
-    if ((!isSelect && !isRadio && !isCustomDropdown) || !el || !el.isConnected) {
+    if ((!isSelect && !isRadio && !isCustomDropdown && !isTypeable) || !el || !el.isConnected) {
       return fillField(match, options);
     }
 
@@ -701,11 +756,21 @@
 
     const valueToFill = enforceLimits(rawTarget, field);
     try {
-      const res = isSelect
-        ? await fillSelectAsync(el, valueToFill, { useCursor })
-        : isRadio
-          ? await fillRadioAsync(el, valueToFill, { useCursor })
-          : await fillCustomComboboxAsync(el, valueToFill, { ...options, useCursor });
+      let res;
+      if (isSelect) {
+        res = await fillSelectAsync(el, valueToFill, { useCursor });
+      } else if (isRadio) {
+        res = await fillRadioAsync(el, valueToFill, { useCursor });
+      } else if (isCustomDropdown) {
+        res = await fillCustomComboboxAsync(el, valueToFill, { ...options, useCursor });
+      } else {
+        await typeTextRealtimeAsync(el, valueToFill, {
+          useCursor,
+          isContentEditable: field.controlType === 'contenteditable'
+        });
+        res = { filled: true, expectedValue: valueToFill, message: 'Typed value in real time.' };
+      }
+
       if (!res.filled) {
         return { match, outcome: res.status || 'needs_decision', message: res.message };
       }
@@ -717,7 +782,7 @@
         message: res.message
       };
     } catch (err) {
-      return { match, outcome: 'failed_verification', message: `Error filling dropdown: ${err.message}` };
+      return { match, outcome: 'failed_verification', message: `Error filling field: ${err.message}` };
     }
   }
 
@@ -731,6 +796,7 @@
     fillCheckbox,
     fillCustomCombobox,
     fillCustomComboboxAsync,
+    typeTextRealtimeAsync,
     fillResumeFile,
     simulateClickSequence,
     findDropdownOptionNodes,

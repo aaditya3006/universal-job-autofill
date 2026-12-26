@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '2.8.0';
+  const CONTENT_VERSION = '2.9.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }
@@ -162,24 +162,58 @@
       await scanPage(profile);
     }
 
-    const fillResults = [];
-    for (const match of lastScan.matches) {
-      // One failed field must NEVER halt filling of other fields
-      try {
-        const uid = match.field && match.field.uid;
-        const draftedText = uid && aiDrafts && typeof aiDrafts[uid] === 'string' ? aiDrafts[uid].trim() : '';
-        const fillOpts = draftedText && match.action === 'ai_draft'
-          ? { overwrite, approved: true, overrideValue: draftedText, resumeAsset, runGuard, useCursor: true }
-          : { overwrite, resumeAsset, runGuard, useCursor: true };
+    const runFillPass = async (matchesList, allowDrafts) => {
+      const results = [];
+      for (const match of matchesList) {
+        try {
+          const uid = match.field && match.field.uid;
+          const draftedText = uid && allowDrafts && typeof allowDrafts[uid] === 'string' ? allowDrafts[uid].trim() : '';
+          const fillOpts = draftedText && match.action === 'ai_draft'
+            ? { overwrite, approved: true, overrideValue: draftedText, resumeAsset, runGuard, useCursor: true }
+            : { overwrite, resumeAsset, runGuard, useCursor: true };
 
-        const res = await UJA.fieldFiller.fillFieldAsync(match, fillOpts);
-        fillResults.push(res);
-      } catch (err) {
-        fillResults.push({
-          match,
-          outcome: 'failed_verification',
-          message: `Unexpected error: ${err.message}`
-        });
+          const res = await UJA.fieldFiller.fillFieldAsync(match, fillOpts);
+          results.push(res);
+        } catch (err) {
+          results.push({
+            match,
+            outcome: 'failed_verification',
+            message: `Unexpected error: ${err.message}`
+          });
+        }
+      }
+      return results;
+    };
+
+    // Pass 1
+    let fillResults = await runFillPass(lastScan.matches, aiDrafts);
+    let verifiedItems = await UJA.fieldVerifier.verifyAll(fillResults, { settleMs: 120 });
+
+    // Auto-retry pass for any fields that failed verification or were re-rendered by React/Zoho/Angular
+    const failedIndices = [];
+    for (let i = 0; i < verifiedItems.length; i++) {
+      if (verifiedItems[i].status === 'failed_verification') {
+        failedIndices.push(i);
+      }
+    }
+    if (failedIndices.length > 0) {
+      await new Promise((r) => setTimeout(r, 250));
+      // Refresh live DOM references while preserving Gemini matches/drafts
+      const freshFields = UJA.fieldDetector.detectFields(document);
+      for (const idx of failedIndices) {
+        const prevItem = verifiedItems[idx];
+        const prevMatch = fillResults[idx] && fillResults[idx].match;
+        if (!prevMatch) continue;
+        const freshField = freshFields.find((ff) =>
+          (prevMatch.field && ff.signature === prevMatch.field.signature) ||
+          (prevItem.label && ff.label === prevItem.label && ff.controlType === prevItem.controlType)
+        );
+        if (freshField) prevMatch.field = freshField;
+        const retryRes = await runFillPass([prevMatch], aiDrafts);
+        const retryVerified = await UJA.fieldVerifier.verifyAll(retryRes, { settleMs: 90 });
+        if (retryVerified[0]) {
+          verifiedItems[idx] = retryVerified[0];
+        }
       }
     }
 
@@ -187,7 +221,6 @@
       UJA.cursorAgent.finish(document, 650);
     }
 
-    const verifiedItems = await UJA.fieldVerifier.verifyAll(fillResults, { settleMs: 60 });
     lastReport = UJA.reportManager.buildReport(verifiedItems, {
       website: lastScan.website,
       platform: lastScan.platform,

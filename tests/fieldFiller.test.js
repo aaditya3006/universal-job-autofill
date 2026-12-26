@@ -116,3 +116,12 @@ test('Gemini generateJson parses structured semantic matches and strips markdown
   const missing = await gemini.generateJson({ apiKey: '', prompt: 'test' });
   assert.strictEqual(missing.ok, false);
 });
+
+test('typeTextRealtimeAsync types value progressively and fires input/change/blur events', async () => {
+  const input = new MockElement('input', { type: 'text', value: '' });
+  await filler.typeTextRealtimeAsync(input, 'Aditya', { useCursor: false });
+  assert.strictEqual(input.value, 'Aditya');
+  assert.ok(input.events.filter((e) => e === 'input').length >= 6);
+  assert.ok(input.events.includes('change'));
+  assert.ok(input.events.includes('blur'));
+});
