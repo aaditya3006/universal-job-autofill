@@ -99,6 +99,24 @@ test('Radio Yes/No clicks associated label for styled buttons', () => {
   assert.strictEqual(yesRadio.checked, true);
 });
 
+test('Matches technical MCQ options with punctuation accurately (C++ vs C, O(log n) vs O(n))', () => {
+  const mcqOptions = [
+    { value: 'c', label: 'C', disabled: false },
+    { value: 'cpp', label: 'C++', disabled: false },
+    { value: 'cs', label: 'C#', disabled: false }
+  ];
+  const cppHit = filler.findBestOption(mcqOptions, 'C++');
+  assert.strictEqual(cppHit.option.value, 'cpp');
+
+  const bigOOptions = [
+    { value: 'o1', text: 'O(1)', disabled: false },
+    { value: 'ologn', text: 'O(log n)', disabled: false },
+    { value: 'on', text: 'O(n)', disabled: false }
+  ];
+  const bigOHit = filler.findBestOption(bigOOptions, 'O(log n)');
+  assert.strictEqual(bigOHit.option.value, 'ologn');
+});
+
 test('Selects best affirmative option when multiple "Yes, ..." relocation options exist', () => {
   const relocateSelect = new MockElement('select', {
     options: [
@@ -241,4 +259,22 @@ test('fillRadioAsync clicks associated styled label for Yes/No question', async 
   assert.strictEqual(res.filled, true);
   assert.strictEqual(yesLabel.clicked, true);
   assert.strictEqual(yesRadio.checked, true);
+});
+
+test('Matches technical MCQ options with punctuation accurately (C++ vs C, O(log n) vs O(n))', () => {
+  const mcqOptions = [
+    { value: 'c', label: 'C', disabled: false },
+    { value: 'cpp', label: 'C++', disabled: false },
+    { value: 'cs', label: 'C#', disabled: false }
+  ];
+  const cppHit = filler.findBestOption(mcqOptions, 'C++');
+  assert.strictEqual(cppHit.option.value, 'cpp');
+
+  const bigOOptions = [
+    { value: 'o1', text: 'O(1)', disabled: false },
+    { value: 'ologn', text: 'O(log n)', disabled: false },
+    { value: 'on', text: 'O(n)', disabled: false }
+  ];
+  const bigOHit = filler.findBestOption(bigOOptions, 'O(log n)');
+  assert.strictEqual(bigOHit.option.value, 'ologn');
 });

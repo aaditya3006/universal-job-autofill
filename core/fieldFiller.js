@@ -224,11 +224,20 @@
    * Match an option inside a native <select> or custom dropdown by exact, semantic, or unambiguous match.
    */
   function findBestOption(options, targetValue) {
+    const rawTarget = String(targetValue || '').trim().toLowerCase();
     const target = norm(targetValue);
-    if (!target || !Array.isArray(options)) return null;
+    if ((!rawTarget && !target) || !Array.isArray(options)) return null;
 
     const enabled = options.filter((o) => !o.disabled && String(o.text || o.label || o.value || '').trim() !== '');
-    // 1. Exact text/label match
+    // 0. Exact raw case-insensitive match (preserves punctuation like C++ vs C, O(log n), == vs ===)
+    if (rawTarget) {
+      const exactRaw = enabled.find((o) => String(o.text || o.label || '').trim().toLowerCase() === rawTarget);
+      if (exactRaw) return { option: exactRaw, reason: 'exact option match' };
+      const exactRawVal = enabled.find((o) => String(o.value || '').trim().toLowerCase() === rawTarget);
+      if (exactRawVal) return { option: exactRawVal, reason: 'exact value match' };
+    }
+
+    // 1. Exact normalized text/label match
     const exactText = enabled.find((o) => norm(o.text || o.label) === target);
     if (exactText) return { option: exactText, reason: 'exact option text' };
 
