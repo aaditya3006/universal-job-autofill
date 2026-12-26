@@ -69,11 +69,9 @@ async function init() {
     }
   }
 
-  const stored = await chrome.storage.local.get(['universalProfile', 'resumeAsset', 'preferences', 'uiTheme']);
+  const stored = await chrome.storage.local.get(['universalProfile', 'resumeAsset', 'preferences']);
   loadedProfile = stored.universalProfile || null;
   resumeAsset = stored.resumeAsset || null;
-
-  applyTheme(stored.uiTheme === 'light' ? 'light' : 'cosmic');
 
   if (stored.preferences && typeof stored.preferences.overwriteDefault === 'boolean') {
     el('overwriteToggle').checked = stored.preferences.overwriteDefault;
@@ -472,20 +470,19 @@ async function handleFill() {
 
       if (rem === 0) {
         remBanner.className = 'remaining-banner done-all';
-        rTitle.textContent = `All ${lastReport.totalFields} field(s) filled — 0 left to fill!`;
-        rSub.textContent = 'Review your answers and submit when ready.';
+        rTitle.textContent = `All ${lastReport.totalFields} filled — 0 left`;
+        rSub.textContent = 'Ready to review and submit.';
       } else {
         remBanner.className = 'remaining-banner';
-        rTitle.textContent = `${rem} field(s) still left to fill (${filled} of ${lastReport.totalFields} filled)`;
+        rTitle.textContent = `${rem} left to fill (${filled}/${lastReport.totalFields} done)`;
         const c = lastReport.counts || {};
         const parts = [];
-        if (c.needs_decision) parts.push(`${c.needs_decision} need review`);
-        if (c.not_found) parts.push(`${c.not_found} not found`);
+        if (c.needs_decision) parts.push(`${c.needs_decision} review`);
+        if (c.not_found) parts.push(`${c.not_found} missing`);
         if (c.failed_verification) parts.push(`${c.failed_verification} failed`);
         if (c.unsupported) parts.push(`${c.unsupported} unsupported`);
         if (c.manual) parts.push(`${c.manual} manual`);
-        const leftNames = (lastReport.remainingItems || []).slice(0, 4).map((i) => i.label).filter(Boolean);
-        rSub.textContent = parts.join(' · ') + (leftNames.length ? ` — Next: ${leftNames.join(', ')}${rem > 4 ? '...' : ''}` : '');
+        rSub.textContent = parts.join(' · ') || 'Check report below.';
       }
       remBanner.appendChild(rTitle);
       remBanner.appendChild(rSub);
@@ -835,25 +832,7 @@ async function handleCaptureNewValues() {
   }
 }
 
-function applyTheme(theme) {
-  const isLight = theme === 'light';
-  document.body.classList.toggle('theme-light', isLight);
-  const icon = el('themeIcon');
-  if (icon) {
-    icon.innerHTML = isLight
-      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
-      : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
-  }
-}
-
-async function toggleTheme() {
-  const next = document.body.classList.contains('theme-light') ? 'cosmic' : 'light';
-  applyTheme(next);
-  await chrome.storage.local.set({ uiTheme: next });
-}
-
 el('openOptionsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
-el('themeToggleBtn').addEventListener('click', toggleTheme);
 el('chancePill').addEventListener('click', renderJobScore);
 el('scanBtn').addEventListener('click', handleScan);
 el('previewBtn').addEventListener('click', renderPreview);
