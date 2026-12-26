@@ -69,9 +69,11 @@ async function init() {
     }
   }
 
-  const stored = await chrome.storage.local.get(['universalProfile', 'resumeAsset', 'preferences']);
+  const stored = await chrome.storage.local.get(['universalProfile', 'resumeAsset', 'preferences', 'uiTheme']);
   loadedProfile = stored.universalProfile || null;
   resumeAsset = stored.resumeAsset || null;
+
+  applyTheme(stored.uiTheme === 'light' ? 'light' : 'cosmic');
 
   if (stored.preferences && typeof stored.preferences.overwriteDefault === 'boolean') {
     el('overwriteToggle').checked = stored.preferences.overwriteDefault;
@@ -833,7 +835,25 @@ async function handleCaptureNewValues() {
   }
 }
 
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('theme-light', isLight);
+  const icon = el('themeIcon');
+  if (icon) {
+    icon.innerHTML = isLight
+      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+      : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+  }
+}
+
+async function toggleTheme() {
+  const next = document.body.classList.contains('theme-light') ? 'cosmic' : 'light';
+  applyTheme(next);
+  await chrome.storage.local.set({ uiTheme: next });
+}
+
 el('openOptionsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
+el('themeToggleBtn').addEventListener('click', toggleTheme);
 el('chancePill').addEventListener('click', renderJobScore);
 el('scanBtn').addEventListener('click', handleScan);
 el('previewBtn').addEventListener('click', renderPreview);
