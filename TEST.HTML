@@ -4,16 +4,18 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HR Screening & Interview Form</title>
+    <title>AI-Proctored SDE Technical & HR Assessment</title>
     <style>
         :root {
-            --bg: #0d1117;
-            --surface: #161b22;
-            --border: #30363d;
+            --bg: #0b0f14;
+            --surface: #121821;
+            --surface-alt: #18202c;
+            --border: #283344;
             --text: #e6edf3;
-            --muted: #8b949e;
+            --muted: #8b9bb4;
             --accent: #00c875;
-            --accent-glow: rgba(0, 200, 117, 0.18);
+            --accent-soft: rgba(0, 200, 117, 0.14);
+            --blue: #388bfd;
             --warn: #d29922;
             --danger: #f85149;
         }
@@ -28,45 +30,159 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             color: var(--text);
-            padding: 32px 16px;
+            padding: 24px 16px 48px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
         }
 
+        /* Sticky AI Proctoring Bar */
+        .proctor-bar {
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+            width: 100%;
+            max-width: 780px;
+            background-color: rgba(18, 24, 33, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .proctor-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .proctor-metrics {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .metric-pill {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .metric-pill.warn {
+            border-color: var(--warn);
+            color: var(--warn);
+        }
+
+        .metric-pill.danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Main Container */
         .container {
             width: 100%;
-            max-width: 680px;
+            max-width: 780px;
             background-color: var(--surface);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 28px;
+            padding: 32px;
         }
 
         header {
             border-bottom: 1px solid var(--border);
-            padding-bottom: 16px;
+            padding-bottom: 18px;
             margin-bottom: 24px;
         }
 
+        .badge {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background-color: var(--accent-soft);
+            border: 1px solid rgba(0, 200, 117, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
         header h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
+            font-size: 1.55rem;
+            font-weight: 650;
             color: var(--text);
-            margin-bottom: 4px;
+            margin-bottom: 6px;
         }
 
         header p {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .notice-box {
+            background-color: var(--surface-alt);
+            border-left: 3px solid var(--blue);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 22px;
+            line-height: 1.45;
         }
 
         .section-title {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--accent);
-            margin: 22px 0 12px;
+            margin: 28px 0 14px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
         }
 
         .grid {
@@ -75,14 +191,18 @@
             gap: 14px;
         }
 
-        @media (max-width: 560px) {
+        @media (max-width: 600px) {
             .grid {
                 grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
             }
         }
 
         .field {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .label-row {
@@ -95,7 +215,7 @@
 
         label {
             display: block;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 500;
             color: var(--text);
             margin-bottom: 6px;
@@ -115,7 +235,7 @@
         input[type="text"],
         input[type="email"],
         input[type="tel"],
-        input[type="number"],
+        input[type="url"],
         select,
         textarea {
             width: 100%;
@@ -129,17 +249,23 @@
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
+        textarea.code-input {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+            min-height: 120px;
+        }
+
         input:focus,
         select:focus,
         textarea:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         textarea {
-            min-height: 86px;
+            min-height: 88px;
             resize: vertical;
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
         .counter-row {
@@ -148,25 +274,25 @@
             align-items: center;
             margin-top: 5px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--muted);
         }
 
-        .counter-row .status-ok {
+        .status-ok {
             color: var(--accent);
         }
 
-        .counter-row .status-warn {
+        .status-warn {
             color: var(--warn);
         }
 
-        .counter-row .status-danger {
+        .status-danger {
             color: var(--danger);
         }
 
         .radio-group {
             display: flex;
-            gap: 12px;
+            gap: 10px;
         }
 
         .radio-pill {
@@ -195,21 +321,42 @@
 
         .radio-pill input:checked+span {
             border-color: var(--accent);
-            background-color: var(--accent-glow);
+            background-color: var(--accent-soft);
             color: var(--accent);
             font-weight: 600;
+        }
+
+        .consent-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--surface-alt);
+            margin: 22px 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .consent-row input {
+            margin-top: 3px;
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
         }
 
         .actions {
             display: flex;
             gap: 12px;
-            margin-top: 24px;
+            margin-top: 18px;
         }
 
         button {
-            padding: 11px 18px;
+            padding: 12px 20px;
             border-radius: 6px;
-            font-size: 0.92rem;
+            font-size: 0.94rem;
             font-weight: 600;
             cursor: pointer;
             border: 1px solid transparent;
@@ -219,7 +366,7 @@
         button[type="submit"] {
             flex: 1;
             background-color: var(--accent);
-            color: #0d1117;
+            color: #0b0f14;
         }
 
         button[type="reset"] {
@@ -234,11 +381,11 @@
 
         #output {
             display: none;
-            margin-top: 24px;
+            margin-top: 28px;
             background-color: var(--bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 16px;
+            padding: 18px;
         }
 
         #output h2 {
@@ -250,7 +397,7 @@
 
         pre {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--text);
             white-space: pre-wrap;
             word-break: break-word;
@@ -259,14 +406,35 @@
 </head>
 
 <body>
+
+    <!-- AI Proctored Status Header -->
+    <div class="proctor-bar">
+        <div class="proctor-status">
+            <span class="pulse-dot"></span>
+            AI PROCTORED FORM • MONITORING ACTIVE
+        </div>
+        <div class="proctor-metrics">
+            <span class="metric-pill" id="timerDisplay">Time: 00:00</span>
+            <span class="metric-pill" id="tabSwitchDisplay">Tab Switches: 0</span>
+        </div>
+    </div>
+
     <div class="container">
         <header>
-            <h1>HR Screening & Interview Form</h1>
-            <p>Candidate background, availability, and standard HR questions with live word & character counts</p>
+            <span class="badge">AI Proctored Assessment</span>
+            <h1>Software Development Engineer (SDE) Evaluation</h1>
+            <p>Candidate Profile, Core Technical Questions, System Design &amp; HR Screening</p>
         </header>
 
-        <form id="hrForm">
-            <div class="section-title">Candidate Details</div>
+        <div class="notice-box">
+            <strong>Proctoring Notice:</strong> This is an AI-proctored form. Session duration and tab switches are
+            logged in the submission metadata. Please complete all responses in your own words without switching browser
+            tabs.
+        </div>
+
+        <form id="sdeForm">
+            <!-- Section 1: Candidate Profile -->
+            <div class="section-title">01 / Candidate Details</div>
             <div class="grid">
                 <div class="field">
                     <label for="fullName">Full Name</label>
@@ -282,13 +450,101 @@
                     <input type="tel" id="phone" name="phone" placeholder="+91 97710 68761" maxlength="20" required />
                 </div>
                 <div class="field">
-                    <label for="location">Current City & State</label>
-                    <input type="text" id="location" name="location" placeholder="Greater Noida, Uttar Pradesh"
-                        maxlength="100" />
+                    <label for="primaryLang">Primary Coding Language</label>
+                    <select id="primaryLang" name="primaryLang" required>
+                        <option value="">Select language</option>
+                        <option value="C++">C++</option>
+                        <option value="Java">Java</option>
+                        <option value="Python">Python</option>
+                        <option value="JavaScript / TypeScript">JavaScript / TypeScript</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="github">GitHub Profile URL</label>
+                    <input type="url" id="github" name="github" placeholder="https://github.com/username" />
+                </div>
+                <div class="field">
+                    <label for="linkedin">LinkedIn Profile URL</label>
+                    <input type="url" id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/username" />
                 </div>
             </div>
 
-            <div class="section-title">Logistics & Availability</div>
+            <!-- Section 2: SDE Technical Questions -->
+            <div class="section-title">02 / SDE Technical &amp; Core CS Questions</div>
+
+            <div class="field">
+                <label for="dsaComplexity">1. What is the worst-case time complexity of searching in a balanced Binary
+                    Search Tree (BST) vs. a Hash Table?</label>
+                <select id="dsaComplexity" name="dsaComplexity" required>
+                    <option value="">Select answer</option>
+                    <option value="O(log n) vs O(n)">O(log n) vs O(n) (with hash collisions)</option>
+                    <option value="O(n) vs O(1)">O(n) vs O(1)</option>
+                    <option value="O(1) vs O(log n)">O(1) vs O(log n)</option>
+                    <option value="O(log n) vs O(log n)">O(log n) vs O(log n)</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="dsaExplain">2. Coding / Logic: How would you find the first non-repeating character in a
+                        string in O(n) time? (Include approach or pseudocode)</label>
+                    <span class="limit-badge">Max 150 words / 900 chars</span>
+                </div>
+                <textarea class="code-input" id="dsaExplain" name="dsaExplain" data-max-words="150" maxlength="900"
+                    placeholder="Explain your approach or write clean code/pseudocode..." required></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 150</span>
+                    <span class="char-count">Chars: 0 / 900</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="oopDbms">3. Explain the difference between SQL indexing and database normalization, and
+                        when each is useful.</label>
+                    <span class="limit-badge">Max 120 words / 700 chars</span>
+                </div>
+                <textarea id="oopDbms" name="oopDbms" data-max-words="120" maxlength="700"
+                    placeholder="Describe how indexing improves reads and how normalization reduces redundancy..."
+                    required></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 120</span>
+                    <span class="char-count">Chars: 0 / 700</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="systemDesign">4. System Design: How would you design a rate limiter for a public REST
+                        API handling 10,000 requests/second?</label>
+                    <span class="limit-badge">Max 150 words / 850 chars</span>
+                </div>
+                <textarea id="systemDesign" name="systemDesign" data-max-words="150" maxlength="850"
+                    placeholder="Mention algorithms (e.g., Token Bucket, Sliding Window), storage (e.g., Redis), and HTTP status codes..."
+                    required></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 150</span>
+                    <span class="char-count">Chars: 0 / 850</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="debugging">5. Describe a tough bug or performance issue you solved in one of your
+                        projects.</label>
+                    <span class="limit-badge">Max 120 words / 700 chars</span>
+                </div>
+                <textarea id="debugging" name="debugging" data-max-words="120" maxlength="700"
+                    placeholder="What was the issue, how did you isolate it, and what was the fix?"></textarea>
+                <div class="counter-row">
+                    <span class="word-count">Words: 0 / 120</span>
+                    <span class="char-count">Chars: 0 / 700</span>
+                </div>
+            </div>
+
+            <!-- Section 3: HR & Logistics -->
+            <div class="section-title">03 / HR Screening &amp; Logistics</div>
+
             <div class="grid">
                 <div class="field">
                     <label for="workMode">Preferred Work Mode</label>
@@ -300,7 +556,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="noticePeriod">Notice Period / Earliest Joining</label>
+                    <label for="noticePeriod">Earliest Joining / Notice Period</label>
                     <select id="noticePeriod" name="noticePeriod">
                         <option value="">Select availability</option>
                         <option value="Immediate">Immediate</option>
@@ -308,11 +564,6 @@
                         <option value="30 Days">30 Days</option>
                         <option value="After Graduation (2027)">After Graduation (2027)</option>
                     </select>
-                </div>
-                <div class="field">
-                    <label for="expectedCtc">Expected Compensation (INR / USD)</label>
-                    <input type="text" id="expectedCtc" name="expectedCtc" placeholder="e.g., 6 LPA or Negotiable"
-                        maxlength="50" />
                 </div>
                 <div class="field">
                     <label>Are you willing to relocate?</label>
@@ -327,24 +578,8 @@
                         </label>
                     </div>
                 </div>
-            </div>
-
-            <div class="grid">
                 <div class="field">
-                    <label>Are you legally authorized to work in India?</label>
-                    <div class="radio-group">
-                        <label class="radio-pill">
-                            <input type="radio" name="workAuth" value="Yes" required />
-                            <span>Yes</span>
-                        </label>
-                        <label class="radio-pill">
-                            <input type="radio" name="workAuth" value="No" />
-                            <span>No</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>Are you comfortable with flexible shift timings / timezone overlap?</label>
+                    <label>Are you comfortable with timezone overlap if remote?</label>
                     <div class="radio-group">
                         <label class="radio-pill">
                             <input type="radio" name="timezoneOverlap" value="Yes" required />
@@ -358,15 +593,13 @@
                 </div>
             </div>
 
-            <div class="section-title">HR Interview Questions</div>
-
             <div class="field">
                 <div class="label-row">
-                    <label for="intro">1. Tell me about yourself.</label>
+                    <label for="hrIntro">6. Tell me about yourself and one project you are most proud of.</label>
                     <span class="limit-badge">Max 150 words / 800 chars</span>
                 </div>
-                <textarea id="intro" name="intro" data-max-words="150" maxlength="800"
-                    placeholder="Brief summary of your education, skills, and recent projects..." required></textarea>
+                <textarea id="hrIntro" name="hrIntro" data-max-words="150" maxlength="800"
+                    placeholder="Share your background, key tech stack, and project impact..." required></textarea>
                 <div class="counter-row">
                     <span class="word-count">Words: 0 / 150</span>
                     <span class="char-count">Chars: 0 / 800</span>
@@ -375,96 +608,78 @@
 
             <div class="field">
                 <div class="label-row">
-                    <label for="whyRole">2. Why do you want to join our company for this role?</label>
-                    <span class="limit-badge">Max 120 words / 600 chars</span>
+                    <label for="hrTeamwork">7. Share an example of working in a team or handling a tight
+                        deadline.</label>
+                    <span class="limit-badge">Max 120 words / 650 chars</span>
                 </div>
-                <textarea id="whyRole" name="whyRole" data-max-words="120" maxlength="600"
-                    placeholder="Share what excites you about the company and the position..." required></textarea>
+                <textarea id="hrTeamwork" name="hrTeamwork" data-max-words="120" maxlength="650"
+                    placeholder="Situation, task, action, and outcome..."></textarea>
                 <div class="counter-row">
                     <span class="word-count">Words: 0 / 120</span>
-                    <span class="char-count">Chars: 0 / 600</span>
+                    <span class="char-count">Chars: 0 / 650</span>
                 </div>
             </div>
 
             <div class="field">
                 <div class="label-row">
-                    <label for="strengths">3. What are your three biggest strengths?</label>
+                    <label for="hrGoals">8. Where do you see yourself in five years?</label>
                     <span class="limit-badge">Max 100 words / 500 chars</span>
                 </div>
-                <textarea id="strengths" name="strengths" data-max-words="100" maxlength="500"
-                    placeholder="List your top strengths with brief examples..."></textarea>
+                <textarea id="hrGoals" name="hrGoals" data-max-words="100" maxlength="500"
+                    placeholder="Outline your engineering growth and career goals..."></textarea>
                 <div class="counter-row">
                     <span class="word-count">Words: 0 / 100</span>
                     <span class="char-count">Chars: 0 / 500</span>
                 </div>
             </div>
 
-            <div class="field">
-                <div class="label-row">
-                    <label for="weakness">4. What is one weakness or area you are currently improving?</label>
-                    <span class="limit-badge">Max 80 words / 400 chars</span>
-                </div>
-                <textarea id="weakness" name="weakness" data-max-words="80" maxlength="400"
-                    placeholder="Mention an area you are working on and how you are improving it..."></textarea>
-                <div class="counter-row">
-                    <span class="word-count">Words: 0 / 80</span>
-                    <span class="char-count">Chars: 0 / 400</span>
-                </div>
-            </div>
-
-            <div class="field">
-                <div class="label-row">
-                    <label for="teamwork">5. Describe an example of teamwork or handling a challenge.</label>
-                    <span class="limit-badge">Max 150 words / 800 chars</span>
-                </div>
-                <textarea id="teamwork" name="teamwork" data-max-words="150" maxlength="800"
-                    placeholder="Share a situation, your action, and the result..."></textarea>
-                <div class="counter-row">
-                    <span class="word-count">Words: 0 / 150</span>
-                    <span class="char-count">Chars: 0 / 800</span>
-                </div>
-            </div>
-
-            <div class="field">
-                <div class="label-row">
-                    <label for="fiveYears">6. Where do you see yourself in five years?</label>
-                    <span class="limit-badge">Max 100 words / 500 chars</span>
-                </div>
-                <textarea id="fiveYears" name="fiveYears" data-max-words="100" maxlength="500"
-                    placeholder="Outline your short- and long-term career goals..."></textarea>
-                <div class="counter-row">
-                    <span class="word-count">Words: 0 / 100</span>
-                    <span class="char-count">Chars: 0 / 500</span>
-                </div>
-            </div>
-
-            <div class="field">
-                <div class="label-row">
-                    <label for="additionalInfo">7. Additional information or questions for the interviewer</label>
-                    <span class="limit-badge">Max 80 words / 400 chars</span>
-                </div>
-                <textarea id="additionalInfo" name="additionalInfo" data-max-words="80" maxlength="400"
-                    placeholder="Optional notes, portfolio links, or questions..."></textarea>
-                <div class="counter-row">
-                    <span class="word-count">Words: 0 / 80</span>
-                    <span class="char-count">Chars: 0 / 400</span>
-                </div>
-            </div>
+            <label class="consent-row">
+                <input type="checkbox" id="proctorConsent" name="proctorConsent" value="Agreed" required />
+                <span>I confirm that this assessment is being completed independently under AI-proctored guidelines and
+                    that my session metadata (elapsed time and tab switches) may be attached to my submission.</span>
+            </label>
 
             <div class="actions">
-                <button type="submit">Submit Responses</button>
+                <button type="submit">Submit Proctored Assessment</button>
                 <button type="reset">Clear Form</button>
             </div>
         </form>
 
         <div id="output">
-            <h2>// Submitted Form Data (JSON)</h2>
+            <h2>// Proctored Submission Payload (JSON)</h2>
             <pre id="jsonPreview"></pre>
         </div>
     </div>
 
     <script>
-        const form = document.getElementById('hrForm');
+        // Timer & Proctoring Tab-Switch Tracker
+        let secondsElapsed = 0;
+        let tabSwitches = 0;
+        const timerDisplay = document.getElementById('timerDisplay');
+        const tabSwitchDisplay = document.getElementById('tabSwitchDisplay');
+
+        const timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            timerDisplay.textContent = `Time: ${mins}:${secs}`;
+        }, 1000);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                tabSwitches++;
+                tabSwitchDisplay.textContent = `Tab Switches: ${tabSwitches}`;
+                tabSwitchDisplay.className = 'metric-pill';
+                if (tabSwitches >= 3) {
+                    tabSwitchDisplay.classList.add('danger');
+                } else if (tabSwitches >= 1) {
+                    tabSwitchDisplay.classList.add('warn');
+                }
+            }
+        });
+
+        // Live Word & Character Counters
+        const form = document.getElementById('sdeForm');
         const output = document.getElementById('output');
         const jsonPreview = document.getElementById('jsonPreview');
         const textareas = form.querySelectorAll('textarea');
@@ -477,9 +692,8 @@
         function updateCounter(textarea) {
             const maxChars = parseInt(textarea.getAttribute('maxlength'), 10) || 500;
             const maxWords = parseInt(textarea.dataset.maxWords, 10) || 100;
-            const value = textarea.value;
-            const chars = value.length;
-            const words = countWords(value);
+            const chars = textarea.value.length;
+            const words = countWords(textarea.value);
 
             const counterRow = textarea.nextElementSibling;
             const wordSpan = counterRow.querySelector('.word-count');
@@ -489,35 +703,36 @@
             charSpan.textContent = `Chars: ${chars} / ${maxChars}`;
 
             wordSpan.className = 'word-count';
-            if (words > maxWords) {
-                wordSpan.classList.add('status-danger');
-            } else if (words >= maxWords * 0.85) {
-                wordSpan.classList.add('status-warn');
-            } else if (words > 0) {
-                wordSpan.classList.add('status-ok');
-            }
+            if (words > maxWords) wordSpan.classList.add('status-danger');
+            else if (words >= maxWords * 0.85) wordSpan.classList.add('status-warn');
+            else if (words > 0) wordSpan.classList.add('status-ok');
 
             charSpan.className = 'char-count';
-            if (chars >= maxChars) {
-                charSpan.classList.add('status-danger');
-            } else if (chars >= maxChars * 0.85) {
-                charSpan.classList.add('status-warn');
-            } else if (chars > 0) {
-                charSpan.classList.add('status-ok');
-            }
+            if (chars >= maxChars) charSpan.classList.add('status-danger');
+            else if (chars >= maxChars * 0.85) charSpan.classList.add('status-warn');
+            else if (chars > 0) charSpan.classList.add('status-ok');
         }
 
         textareas.forEach((textarea) => {
             textarea.addEventListener('input', () => updateCounter(textarea));
-            // Also updates counters if filled programmatically (e.g., via an autofill extension)
             textarea.addEventListener('change', () => updateCounter(textarea));
             updateCounter(textarea);
         });
 
+        // Form Submit Handler
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            const data = Object.fromEntries(new FormData(form).entries());
-            jsonPreview.textContent = JSON.stringify(data, null, 2);
+            const formData = Object.fromEntries(new FormData(form).entries());
+            const payload = {
+                proctoringMetadata: {
+                    mode: 'AI_PROCTORED_FORM',
+                    elapsedSeconds: secondsElapsed,
+                    tabSwitches: tabSwitches,
+                    submittedAt: new Date().toISOString()
+                },
+                responses: formData
+            };
+            jsonPreview.textContent = JSON.stringify(payload, null, 2);
             output.style.display = 'block';
             output.scrollIntoView({ behavior: 'smooth' });
         });

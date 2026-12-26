@@ -457,8 +457,41 @@ async function handleFill() {
 
     lastReport = res.report;
     el('reportBtn').disabled = false;
+
+    const remBanner = el('remainingBanner');
+    if (remBanner) {
+      const rem = typeof lastReport.remainingCount === 'number' ? lastReport.remainingCount : 0;
+      const filled = typeof lastReport.filledTotal === 'number' ? lastReport.filledTotal : lastReport.verifiedFilled;
+      remBanner.innerHTML = '';
+      const rTitle = document.createElement('div');
+      rTitle.className = 'remaining-title';
+      const rSub = document.createElement('div');
+      rSub.className = 'remaining-sub';
+
+      if (rem === 0) {
+        remBanner.className = 'remaining-banner done-all';
+        rTitle.textContent = `All ${lastReport.totalFields} field(s) filled — 0 left to fill!`;
+        rSub.textContent = 'Review your answers and submit when ready.';
+      } else {
+        remBanner.className = 'remaining-banner';
+        rTitle.textContent = `${rem} field(s) still left to fill (${filled} of ${lastReport.totalFields} filled)`;
+        const c = lastReport.counts || {};
+        const parts = [];
+        if (c.needs_decision) parts.push(`${c.needs_decision} need review`);
+        if (c.not_found) parts.push(`${c.not_found} not found`);
+        if (c.failed_verification) parts.push(`${c.failed_verification} failed`);
+        if (c.unsupported) parts.push(`${c.unsupported} unsupported`);
+        if (c.manual) parts.push(`${c.manual} manual`);
+        const leftNames = (lastReport.remainingItems || []).slice(0, 4).map((i) => i.label).filter(Boolean);
+        rSub.textContent = parts.join(' · ') + (leftNames.length ? ` — Next: ${leftNames.join(', ')}${rem > 4 ? '...' : ''}` : '');
+      }
+      remBanner.appendChild(rTitle);
+      remBanner.appendChild(rSub);
+      remBanner.classList.remove('hidden');
+    }
+
     showMessage(
-      `Done: ${lastReport.verifiedFilled} verified filled (${lastReport.completionPercent}% of actionable fields). Review manual/pending items before submitting.`,
+      `Done: ${lastReport.verifiedFilled} verified filled (${lastReport.completionPercent}% of actionable fields).`,
       lastReport.counts.failed_verification > 0 ? 'warn' : 'ok'
     );
     renderReport();
@@ -493,7 +526,12 @@ function renderReport() {
   summary.textContent = `Verified: ${c.filled_verified + c.filled_after_approval} · Existing: ${c.already_had_value} · Review: ${c.needs_decision} · Not found: ${c.not_found} · Failed: ${c.failed_verification} · Unsupported: ${c.unsupported} · Manual: ${c.manual}`;
   panel.appendChild(summary);
 
-  for (const item of lastReport.items) {
+  const sortedItems = [...lastReport.items].sort((a, b) => {
+    const isDone = (s) => s === 'filled_verified' || s === 'filled_after_approval' || s === 'already_had_value';
+    return Number(isDone(a.status)) - Number(isDone(b.status));
+  });
+
+  for (const item of sortedItems) {
     const row = document.createElement('div');
     row.className = 'item-row';
 

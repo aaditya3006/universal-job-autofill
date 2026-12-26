@@ -45,7 +45,11 @@
     });
 
     const verifiedFilled = counts.filled_verified + counts.filled_after_approval;
+    const filledTotal = verifiedFilled + counts.already_had_value;
     const totalFields = normalizedItems.length;
+    const remainingStatuses = new Set(['needs_decision', 'not_found', 'failed_verification', 'unsupported', 'manual']);
+    const remainingItems = normalizedItems.filter((it) => remainingStatuses.has(it.status));
+    const remainingCount = remainingItems.length;
     // Actionable denominator excludes manual-only and unsupported fields, and counts verified + already-filled + unresolved
     const actionableTotal = verifiedFilled + counts.already_had_value + counts.needs_decision + counts.not_found + counts.failed_verification;
     const completionPercent = actionableTotal > 0
@@ -64,6 +68,9 @@
       totalFields,
       actionableTotal,
       verifiedFilled,
+      filledTotal,
+      remainingCount,
+      remainingItems,
       completionPercent,
       verifiedOnlyPercent,
       counts,
