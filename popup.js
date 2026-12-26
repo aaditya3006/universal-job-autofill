@@ -288,7 +288,7 @@ async function handleScan() {
     el('newValuesCount').textContent = String(res.stats.newValues || 0);
 
     el('previewBtn').disabled = res.preview.length === 0;
-    el('fillBtn').disabled = !loadedProfile || res.stats.matched === 0;
+    el('fillBtn').disabled = !loadedProfile || (res.stats.matched === 0 && res.stats.aiQuestions === 0);
     el('aiReviewBtn').disabled = res.stats.aiQuestions === 0;
 
     let scanMsg = `Scanned ${res.stats.detected} field(s): ${res.stats.matched} ready to fill, ${res.stats.needsReview} need review, ${res.stats.manual} manual.`;
@@ -394,6 +394,36 @@ function renderPreview() {
 async function handleFill() {
   if (!currentTab || !currentTab.id || !loadedProfile) return;
   el('fillBtn').disabled = true;
+
+  const aiDrafts = {};
+  const aiItems = lastScanResult && Array.isArray(lastScanResult.preview)
+    ? lastScanResult.preview.filter((p) => p.action === 'ai_draft')
+    : [];
+
+  if (aiItems.length > 0) {
+    for (let i = 0; i < aiItems.length; i++) {
+      const q = aiItems[i];
+      showMessage(`Drafting human-centric answer (${i + 1}/${aiItems.length}) with Gemini...`, '');
+      try {
+        const draftRes = await chrome.runtime.sendMessage({
+          type: 'UJA_GEMINI_DRAFT',
+          payload: {
+            question: q.label,
+            maxChars: q.maxChars,
+            maxWords: q.maxWords,
+            companyName: (lastScanResult && lastScanResult.companyName) || '',
+            jobTitle: (lastScanResult && lastScanResult.jobTitle) || ''
+          }
+        });
+        if (draftRes && draftRes.ok && draftRes.text) {
+          aiDrafts[q.uid] = draftRes.text;
+        }
+      } catch (_) {
+        // Skip failed draft cleanly without blocking other fields
+      }
+    }
+  }
+
   showMessage('Filling and verifying fields on this page...', '');
 
   try {
@@ -401,7 +431,8 @@ async function handleFill() {
       type: 'UJA_FILL',
       profile: loadedProfile,
       overwrite: el('overwriteToggle').checked,
-      resumeAsset
+      resumeAsset,
+      aiDrafts
     });
     if (!res || !res.ok) throw new Error((res && res.error) || 'Fill failed.');
 

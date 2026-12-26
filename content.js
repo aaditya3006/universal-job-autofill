@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '2.5.0';
+  const CONTENT_VERSION = '2.6.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }
@@ -97,6 +97,7 @@
       }
     }
 
+    const pageHeading = (document.querySelector('h1, h2') && document.querySelector('h1, h2').textContent || '').trim();
     lastScan = {
       url: window.location.href,
       website: window.location.hostname || 'local-page',
@@ -105,6 +106,8 @@
       platformStatus: platformInfo.verificationStatus,
       detectionReason: platformInfo.detectionReason,
       section,
+      jobTitle: section || pageHeading || document.title || '',
+      companyName: (profile && profile.applicationContext && profile.applicationContext.companyName) || '',
       fields,
       matches,
       duplicateSummary
@@ -140,6 +143,8 @@
       detectionReason: lastScan.detectionReason,
       section: lastScan.section,
       stats,
+      jobTitle: lastScan.jobTitle,
+      companyName: lastScan.companyName,
       geminiCandidates,
       preview: matches.map(serializeMatch),
       duplicateSummary: Object.fromEntries(
@@ -152,7 +157,7 @@
     };
   }
 
-  async function fillCurrentPage({ profile, overwrite = false, resumeAsset = null }) {
+  async function fillCurrentPage({ profile, overwrite = false, resumeAsset = null, aiDrafts = {} }) {
     if (!lastScan || !Array.isArray(lastScan.matches) || lastScan.matches.length === 0) {
       await scanPage(profile);
     }
@@ -161,12 +166,13 @@
     for (const match of lastScan.matches) {
       // One failed field must NEVER halt filling of other fields
       try {
-        const res = await UJA.fieldFiller.fillFieldAsync(match, {
-          overwrite,
-          resumeAsset,
-          runGuard,
-          useCursor: true
-        });
+        const uid = match.field && match.field.uid;
+        const draftedText = uid && aiDrafts && typeof aiDrafts[uid] === 'string' ? aiDrafts[uid].trim() : '';
+        const fillOpts = draftedText && match.action === 'ai_draft'
+          ? { overwrite, approved: true, overrideValue: draftedText, resumeAsset, runGuard, useCursor: true }
+          : { overwrite, resumeAsset, runGuard, useCursor: true };
+
+        const res = await UJA.fieldFiller.fillFieldAsync(match, fillOpts);
         fillResults.push(res);
       } catch (err) {
         fillResults.push({
@@ -282,7 +288,8 @@
       fillCurrentPage({
         profile: message.profile,
         overwrite: !!message.overwrite,
-        resumeAsset: message.resumeAsset || null
+        resumeAsset: message.resumeAsset || null,
+        aiDrafts: message.aiDrafts || {}
       })
         .then((res) => sendResponse(res))
         .catch((err) => sendResponse({ ok: false, error: err.message }));
