@@ -401,9 +401,28 @@ async function handleFill() {
     : [];
 
   if (aiItems.length > 0) {
+    showMessage(`Drafting human-centric answers for all ${aiItems.length} question(s) with Gemini...`, '');
+    try {
+      const batchRes = await chrome.runtime.sendMessage({
+        type: 'UJA_GEMINI_DRAFT_BATCH',
+        payload: {
+          questions: aiItems.map((q) => ({ uid: q.uid, label: q.label, maxChars: q.maxChars, maxWords: q.maxWords })),
+          companyName: (lastScanResult && lastScanResult.companyName) || '',
+          jobTitle: (lastScanResult && lastScanResult.jobTitle) || ''
+        }
+      });
+      if (batchRes && batchRes.ok && batchRes.drafts) {
+        Object.assign(aiDrafts, batchRes.drafts);
+      }
+    } catch (_) {
+      // Fall back to per-question drafting below
+    }
+
+    // Fallback for any single question missed by the batch
     for (let i = 0; i < aiItems.length; i++) {
       const q = aiItems[i];
-      showMessage(`Drafting human-centric answer (${i + 1}/${aiItems.length}) with Gemini...`, '');
+      if (aiDrafts[q.uid]) continue;
+      showMessage(`Drafting remaining answer (${i + 1}/${aiItems.length}) with Gemini...`, '');
       try {
         const draftRes = await chrome.runtime.sendMessage({
           type: 'UJA_GEMINI_DRAFT',

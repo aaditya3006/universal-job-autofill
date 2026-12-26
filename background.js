@@ -89,6 +89,68 @@ async function handleGeminiDraft(payload) {
   };
 }
 
+async function handleGeminiDraftBatch(payload) {
+  const { questions, companyName, jobTitle, jobDescription } = payload || {};
+  if (!Array.isArray(questions) || questions.length === 0) {
+    return { ok: true, drafts: {} };
+  }
+
+  const eligible = questions.filter((q) => q && q.uid && self.UJA.promptBuilder.isEligibleForGemini(q.label));
+  if (eligible.length === 0) {
+    return { ok: true, drafts: {} };
+  }
+
+  const stored = await chrome.storage.local.get(['geminiApiKey', 'geminiModel', 'universalProfile']);
+  const apiKey = stored.geminiApiKey || '';
+  const model = stored.geminiModel || self.UJA.gemini.DEFAULT_MODEL;
+  const profile = stored.universalProfile || null;
+
+  if (!apiKey) {
+    return { ok: false, drafts: {}, error: 'Gemini API key is missing. Configure it in Options.' };
+  }
+
+  const safeFacts = profile ? self.UJA.profileManager.getSafeFactsForAI(profile) : {};
+  const ctxCompany = companyName || (profile && profile.applicationContext && profile.applicationContext.companyName) || '';
+  const ctxTitle = jobTitle || (profile && profile.applicationContext && profile.applicationContext.jobTitle) || '';
+  const ctxDesc = jobDescription || (profile && profile.applicationContext && profile.applicationContext.jobDescription) || '';
+
+  const prompt = [
+    'Answer ALL of the following job application questions in a natural, human-sounding, first-person voice using ONLY the verified candidate facts below.',
+    'Humanization & style rules:',
+    '- Sound like a real student/developer writing thoughtfully in plain, conversational English — NOT like an AI.',
+    '- Vary sentence length naturally and use contractions where natural (I\'ve, I\'m, I\'d).',
+    '- Mention concrete details from the candidate\'s real projects/experience/achievements when relevant.',
+    '- AVOID AI clichés ("I am thrilled", "leverage my skills", "testament to", "delve into", "aligns seamlessly", "foster innovation", "hit the ground running").',
+    '- Do NOT invent dates, achievements, skills, employers, or qualifications.',
+    '- Do NOT include phone numbers, email, residential addresses, or placeholders.',
+    '- Respect each question\'s maxChars / maxWords if > 0; otherwise keep each answer concise (60-120 words).',
+    '- Return a JSON array with an entry for EVERY question: [{ "uid": string, "answer": string }].',
+    '',
+    ctxCompany ? `Company: ${ctxCompany}` : '',
+    ctxTitle ? `Job title: ${ctxTitle}` : '',
+    ctxDesc ? `Job description: ${String(ctxDesc).slice(0, 1000)}` : '',
+    '',
+    'Verified candidate facts (JSON):',
+    JSON.stringify(safeFacts),
+    '',
+    'Questions to answer (answer EVERY single one):',
+    JSON.stringify(eligible.map((q) => ({ uid: q.uid, question: q.label, maxChars: q.maxChars || 0, maxWords: q.maxWords || 0 })))
+  ].filter(Boolean).join('\n');
+
+  const result = await self.UJA.gemini.generateJson({ apiKey, model, prompt, maxOutputTokens: 4096 });
+  if (!result.ok || !Array.isArray(result.data)) {
+    return { ok: false, drafts: {}, error: result.error || 'Batch draft failed.' };
+  }
+
+  const drafts = {};
+  for (const item of result.data) {
+    if (item && item.uid && typeof item.answer === 'string' && item.answer.trim()) {
+      drafts[item.uid] = item.answer.trim();
+    }
+  }
+  return { ok: true, drafts, model: result.model };
+}
+
 async function handleGeminiMatchFields(payload) {
   const { fields } = payload || {};
   if (!Array.isArray(fields) || fields.length === 0) {
@@ -202,6 +264,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleGeminiDraft(message.payload)
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, text: '', error: err.message }));
+    return true;
+  }
+
+  if (message.type === 'UJA_GEMINI_DRAFT_BATCH') {
+    handleGeminiDraftBatch(message.payload)
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, drafts: {}, error: err.message }));
     return true;
   }
 

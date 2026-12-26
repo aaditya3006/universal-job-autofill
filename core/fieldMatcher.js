@@ -714,7 +714,18 @@
   function isOpenEndedQuestion(field) {
     if (field.controlType !== 'textarea' && field.controlType !== 'contenteditable' && field.controlType !== 'text') return false;
     const text = `${field.label} ${field.helpText} ${field.placeholder}`;
-    return OPEN_ENDED_PATTERNS.some((re) => re.test(text));
+    if (OPEN_ENDED_PATTERNS.some((re) => re.test(text))) return true;
+    // Any unmatched textarea/contenteditable (non-address/non-work-summary) is open-ended
+    if (field.controlType === 'textarea' || field.controlType === 'contenteditable') {
+      return !/\b(address|street|responsibilities|summary)\b/i.test(text);
+    }
+    // Long question-style text inputs (contains '?' or 5+ words, excluding personal/ID/salary/date fields)
+    const label = String(field.label || '').trim();
+    const wordCount = label.split(/\s+/).filter(Boolean).length;
+    if ((label.includes('?') || wordCount >= 5) && !/\b(name|email|phone|mobile|address|city|state|province|postal|zip|pin|salary|ctc|date|year|month|captcha|passport|company|title|degree|university|college|school|major|cgpa|gpa|percentage)\b/i.test(label)) {
+      return true;
+    }
+    return false;
   }
 
   /**
