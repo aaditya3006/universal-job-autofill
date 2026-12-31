@@ -285,7 +285,7 @@
     {
       key: 'university',
       context: 'education',
-      aliases: ['university', 'college', 'institution', 'institute', 'institute school', 'college name', 'university name', 'institute name', 'alma mater'],
+      aliases: ['university', 'college', 'institution', 'institute', 'institute school', 'school or university', 'college name', 'university name', 'institute name', 'alma mater'],
       paths: [
         'candidateProfile.education[{i}].university',
         'candidateProfile.education[{i}].institution',
@@ -321,8 +321,8 @@
     {
       key: 'cgpa',
       context: 'education',
-      aliases: ['cgpa', 'gpa', 'grade point average', 'cumulative gpa', 'score gpa'],
-      paths: ['candidateProfile.education[{i}].cgpa', 'candidateProfile.education[{i}].gpa'],
+      aliases: ['cgpa', 'gpa', 'grade point average', 'cumulative gpa', 'score gpa', 'overall result gpa', 'overall result'],
+      paths: ['candidateProfile.education[{i}].cgpa', 'candidateProfile.education[{i}].gpa', 'candidateProfile.education[{i}].result'],
       exclude: /\b(percentage|10th|12th|hsc|ssc)\b/i
     },
     {
@@ -334,7 +334,7 @@
     {
       key: 'graduationYear',
       context: 'education',
-      aliases: ['graduation year', 'year of graduation', 'passing year', 'expected graduation', 'expected graduation year', 'completion year', 'year of passing', 'end year', 'to year'],
+      aliases: ['graduation year', 'year of graduation', 'passing year', 'expected graduation', 'expected graduation year', 'completion year', 'year of passing', 'end year', 'to year', 'to actual or expected'],
       paths: [
         'candidateProfile.education[{i}].graduationYear',
         'candidateProfile.education[{i}].expectedGraduationYear',
@@ -347,7 +347,7 @@
     {
       key: 'educationStartDate',
       context: 'education',
-      aliases: ['start date', 'from date', 'enrolled date', 'admission year', 'start year'],
+      aliases: ['start date', 'from date', 'from', 'enrolled date', 'admission year', 'start year'],
       requiresContext: 'education',
       paths: ['candidateProfile.education[{i}].startDate', 'candidateProfile.education[{i}].startYear'],
       transform: 'date'
@@ -417,7 +417,7 @@
     {
       key: 'workStartDate',
       context: 'workExperience',
-      aliases: ['start date', 'from date', 'date joined', 'joining date'],
+      aliases: ['start date', 'from date', 'from', 'date joined', 'joining date'],
       requiresContext: 'workExperience',
       paths: ['candidateProfile.workExperience[{i}].startDate'],
       transform: 'date'
@@ -425,7 +425,7 @@
     {
       key: 'workEndDate',
       context: 'workExperience',
-      aliases: ['end date', 'to date', 'last working day'],
+      aliases: ['end date', 'to date', 'to', 'last working day'],
       requiresContext: 'workExperience',
       paths: ['candidateProfile.workExperience[{i}].endDate'],
       transform: 'date'
@@ -433,7 +433,7 @@
     {
       key: 'responsibilities',
       context: 'workExperience',
-      aliases: ['responsibilities', 'job description', 'work description', 'summary', 'summary of role', 'achievements in role'],
+      aliases: ['responsibilities', 'job description', 'work description', 'role description', 'summary', 'summary of role', 'achievements in role'],
       requiresContext: 'workExperience',
       paths: ['candidateProfile.workExperience[{i}].responsibilities', 'candidateProfile.workExperience[{i}].description']
     },

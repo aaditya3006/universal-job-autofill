@@ -1,0 +1,200 @@
+[
+  {
+    "section": "Work Experience 1",
+    "field": "Job Title*",
+    "current": "(empty)",
+    "target": "LLM Post-Trainer Intern",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 0.926
+  },
+  {
+    "section": "Work Experience 1",
+    "field": "Company*",
+    "current": "(empty)",
+    "target": "Ethara AI",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 0.956
+  },
+  {
+    "section": "Work Experience 1",
+    "field": "Location",
+    "current": "(empty)",
+    "target": "Remote",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 0.956
+  },
+  {
+    "section": "Work Experience 1",
+    "field": "From*",
+    "current": "MM/YYYY",
+    "target": "12/2025",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 0.984
+  },
+  {
+    "section": "Work Experience 1",
+    "field": "To*",
+    "current": "MM/YYYY",
+    "target": "02/2026",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 1.05
+  },
+  {
+    "section": "Work Experience 1",
+    "field": "Role Description",
+    "current": "(empty)",
+    "target": "Cleaned, formatted, and checked datasets used in LLM post-training workflows so downstream outputs stayed consistent; reviewed model-generated answers against quality guidelines and wrote clear ranking notes.",
+    "action": "FILL",
+    "rag_chunk": "exp_0",
+    "rag_score": 0.909
+  },
+  {
+    "section": "Education 1",
+    "field": "School or University*",
+    "current": "(empty)",
+    "target": "Noida Institute of Engineering and Technology, Greater Noida, UP",
+    "action": "FILL",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.768
+  },
+  {
+    "section": "Education 1",
+    "field": "Degree*",
+    "current": "BA",
+    "target": "Bachelor of Technology (B.Tech)",
+    "action": "FIX_WRONG_VALUE",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.809
+  },
+  {
+    "section": "Education 1",
+    "field": "Field of Study",
+    "current": "BE in Computer Science and Engineering",
+    "target": "Computer Science and Engineering",
+    "action": "FIX_WRONG_VALUE",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.904
+  },
+  {
+    "section": "Education 1",
+    "field": "Overall Result (GPA)",
+    "current": "(empty)",
+    "target": "8.00",
+    "action": "FILL",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.758
+  },
+  {
+    "section": "Education 1",
+    "field": "From",
+    "current": "YYYY",
+    "target": "2023",
+    "action": "FILL",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.947
+  },
+  {
+    "section": "Education 1",
+    "field": "To (Actual or Expected)",
+    "current": "2027",
+    "target": "2027",
+    "action": "OK",
+    "rag_chunk": "edu_0",
+    "rag_score": 0.869
+  },
+  {
+    "section": "Education 2",
+    "field": "School or University*",
+    "current": "(empty)",
+    "target": "Dhanbad Public School, Dhanbad, Jharkhand",
+    "action": "FILL",
+    "rag_chunk": "edu_1",
+    "rag_score": 0.916
+  },
+  {
+    "section": "Education 2",
+    "field": "Degree*",
+    "current": "Select One",
+    "target": "Senior Secondary (Class XII), CBSE",
+    "action": "FILL",
+    "rag_chunk": "edu_1",
+    "rag_score": 0.911
+  },
+  {
+    "section": "Education 2",
+    "field": "Overall Result (GPA)",
+    "current": "(empty)",
+    "target": "70%",
+    "action": "FILL",
+    "rag_chunk": "edu_1",
+    "rag_score": 0.831
+  },
+  {
+    "section": "Education 2",
+    "field": "To (Actual or Expected)",
+    "current": "2022",
+    "target": "2022",
+    "action": "OK",
+    "rag_chunk": "edu_1",
+    "rag_score": 0.832
+  },
+  {
+    "section": "Education 3",
+    "field": "School or University*",
+    "current": "(empty)",
+    "target": "Nalanda Heritage School, Nalanda, Bihar",
+    "action": "FILL",
+    "rag_chunk": "edu_2",
+    "rag_score": 0.923
+  },
+  {
+    "section": "Education 3",
+    "field": "Degree*",
+    "current": "Select One",
+    "target": "Secondary (Class X), CBSE",
+    "action": "FILL",
+    "rag_chunk": "edu_2",
+    "rag_score": 0.919
+  },
+  {
+    "section": "Education 3",
+    "field": "Overall Result (GPA)",
+    "current": "(empty)",
+    "target": "94%",
+    "action": "FILL",
+    "rag_chunk": "edu_2",
+    "rag_score": 0.837
+  },
+  {
+    "section": "Education 3",
+    "field": "To (Actual or Expected)",
+    "current": "2020",
+    "target": "2020",
+    "action": "OK",
+    "rag_chunk": "edu_2",
+    "rag_score": 0.837
+  },
+  {
+    "section": "Education 4",
+    "field": "Extra Empty Block",
+    "current": "YYYY",
+    "target": "Click Delete on Education 4",
+    "action": "DELETE_BLOCK",
+    "rag_chunk": "-",
+    "rag_score": 1.0
+  },
+  {
+    "section": "Resume/CV",
+    "field": "Aditya_Raj_Resume_Equifax.pdf",
+    "current": "5.26 KB",
+    "target": "Verify PDF opens cleanly (5.26 KB is unusually small; re-upload if corrupted)",
+    "action": "WARN_CHECK_FILE",
+    "rag_chunk": "-",
+    "rag_score": 1.0
+  }
+]
