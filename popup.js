@@ -471,6 +471,7 @@ async function handleFill() {
   showMessage('Filling and verifying fields on this page...', '');
 
   try {
+    await ensureInjected(currentTab.id);
     let res = await chrome.tabs.sendMessage(currentTab.id, {
       type: 'UJA_FILL',
       profile: loadedProfile,
