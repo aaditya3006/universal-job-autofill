@@ -717,9 +717,10 @@
     if (field.controlType !== 'textarea' && field.controlType !== 'contenteditable' && field.controlType !== 'text') return false;
     const text = `${field.label} ${field.helpText} ${field.placeholder}`;
     if (OPEN_ENDED_PATTERNS.some((re) => re.test(text))) return true;
-    // Any unmatched textarea/contenteditable (non-address/non-work-summary) is open-ended
+    // Any unmatched textarea/contenteditable (non-address/non-work-description) is open-ended
     if (field.controlType === 'textarea' || field.controlType === 'contenteditable') {
-      return !/\b(address|street|responsibilities|summary)\b/i.test(text);
+      if (field.blockType === 'workExperience') return false;
+      return !/\b(address|street|responsibilities|summary|role\s*description|work\s*description|job\s*description)\b/i.test(text);
     }
     // Long question-style text inputs (contains '?' or 5+ words, excluding personal/ID/salary/date fields)
     const label = String(field.label || '').trim();
@@ -910,6 +911,11 @@
           (rule.requiresContext === 'education' && /\b(education|academic|degree|university|college)\b/i.test(normSection)) ||
           (rule.requiresContext === 'workExperience' && /\b(experience|employment|work|career|job\s*history)\b/i.test(normSection));
         if (!ctxMatch) continue;
+      }
+
+      // Guard: inside a Work Experience block, never match residential currentLocation for "Location" / "City"
+      if (rule.key === 'currentLocation' && (field.blockType === 'workExperience' || /\b(work\s*experience|experience|employment)\b/i.test(normSection))) {
+        continue;
       }
 
       let confidence = 0;

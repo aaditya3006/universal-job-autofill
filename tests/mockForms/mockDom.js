@@ -26,6 +26,7 @@ class MockElement {
     this.textContent = attrs.textContent || '';
     this.options = attrs.options || [];
     this.selectedIndex = attrs.selectedIndex !== undefined ? attrs.selectedIndex : 0;
+    this._value = attrs.value !== undefined ? String(attrs.value) : '';
     this.files = attrs.files || [];
     this.isConnected = attrs.isConnected !== undefined ? attrs.isConnected : true;
     this.events = [];
@@ -34,6 +35,17 @@ class MockElement {
     this.children = [];
     this.className = attrs.className || '';
     this.clicked = false;
+  }
+
+  get value() {
+    return this._value;
+  }
+  set value(val) {
+    this._value = String(val);
+    if (this.tagName === 'SELECT' && Array.isArray(this.options)) {
+      const idx = this.options.findIndex((o) => String(o.value) === this._value);
+      if (idx >= 0) this.selectedIndex = idx;
+    }
   }
 
   getAttribute(name) {
