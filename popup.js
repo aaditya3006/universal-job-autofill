@@ -471,7 +471,7 @@ async function handleFill() {
   showMessage('Filling and verifying fields on this page...', '');
 
   try {
-    const res = await chrome.tabs.sendMessage(currentTab.id, {
+    let res = await chrome.tabs.sendMessage(currentTab.id, {
       type: 'UJA_FILL',
       profile: loadedProfile,
       overwrite: el('overwriteToggle').checked,
@@ -479,6 +479,20 @@ async function handleFill() {
       aiDrafts
     });
     if (!res || !res.ok) throw new Error((res && res.error) || 'Fill failed.');
+
+    if (res.started) {
+      const deadline = Date.now() + 90000;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 350));
+        const poll = await chrome.tabs.sendMessage(currentTab.id, { type: 'UJA_GET_LAST_REPORT' });
+        if (poll && poll.error) throw new Error(poll.error);
+        if (poll && !poll.inProgress && poll.report) {
+          res = { ok: true, report: poll.report };
+          break;
+        }
+      }
+      if (!res.report) throw new Error('Fill timed out waiting for completion report.');
+    }
 
     lastReport = res.report;
     el('reportBtn').disabled = false;

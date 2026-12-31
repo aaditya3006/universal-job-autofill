@@ -7,7 +7,7 @@
   'use strict';
 
   const UJA = (root.UJA = root.UJA || {});
-  const CONTENT_VERSION = '3.4.0';
+  const CONTENT_VERSION = '3.5.0';
   if (UJA.__contentVersion === CONTENT_VERSION) return;
   if (UJA.__messageListener && chrome && chrome.runtime && chrome.runtime.onMessage) {
     try { chrome.runtime.onMessage.removeListener(UJA.__messageListener); } catch (_) { }
@@ -17,6 +17,8 @@
   const runGuard = UJA.duplicateDetector.createRunGuard();
   let lastScan = null;
   let lastReport = null;
+  let fillInProgress = false;
+  let lastFillError = '';
 
   function serializeMatch(match) {
     const f = match.field || {};
@@ -320,14 +322,18 @@
     }
 
     if (message.type === 'UJA_FILL') {
+      fillInProgress = true;
+      lastFillError = '';
+      lastReport = null;
       fillCurrentPage({
         profile: message.profile,
         overwrite: !!message.overwrite,
         resumeAsset: message.resumeAsset || null,
         aiDrafts: message.aiDrafts || {}
       })
-        .then((res) => sendResponse(res))
-        .catch((err) => sendResponse({ ok: false, error: err.message }));
+        .catch((err) => { lastFillError = err.message || 'Fill failed.'; })
+        .finally(() => { fillInProgress = false; });
+      sendResponse({ ok: true, started: true });
       return true;
     }
 
@@ -391,7 +397,7 @@
     }
 
     if (message.type === 'UJA_GET_LAST_REPORT') {
-      sendResponse({ ok: true, report: lastReport });
+      sendResponse({ ok: true, inProgress: fillInProgress, error: lastFillError, report: lastReport });
       return true;
     }
 

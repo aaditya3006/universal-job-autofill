@@ -13,4 +13,6 @@ node_modules/
 .env
 *.pdf
 *Universal_Job_Profile*.json
+agent/equifax_application.json
+agent/Aditya_Raj_Master_Profile.json
 *resume*
