@@ -371,12 +371,17 @@
       if (idx >= 0) blockIndex = idx;
     }
 
-    // Fallback: detect _1, _2, _3 repeating suffix on ATS IDs (e.g. Zoho Recruit 33873000000135037_2)
+    // Fallback: detect _1, _2, _3 repeating suffix on ATS IDs (e.g. Zoho Recruit) or Workday "Education 2" / "Work Experience 1" headings
     if (blockIndex === 0) {
       const elId = (el.id || el.getAttribute && el.getAttribute('name') || '').trim();
       const suffixMatch = elId.match(/_([1-9]\d*)$/);
       if (suffixMatch) {
         blockIndex = Number(suffixMatch[1]) - 1;
+      } else {
+        const headingMatch = sectionText.match(/\b(?:education|work\s*experience|experience)\s+([1-9]\d*)\b/i);
+        if (headingMatch) {
+          blockIndex = Number(headingMatch[1]) - 1;
+        }
       }
     }
 

@@ -254,10 +254,10 @@
       return { option: startsHits[0], reason: 'unambiguous prefix match' };
     }
 
-    // 4. Unambiguous substring match (only if exactly one option matches)
+    // 4. Unambiguous substring/word-boundary match (only if exactly one option matches; prevents "ba" matching "bachelor")
     const containsHits = enabled.filter((o) => {
       const ot = norm(o.text || o.label);
-      return ot.length >= 2 && (ot.includes(target) || target.includes(ot));
+      return ot.length >= 2 && (ot.includes(target) || hasWordPhrase(target, ot));
     });
     if (containsHits.length === 1) {
       return { option: containsHits[0], reason: 'unambiguous partial match' };

@@ -1,0 +1,45 @@
+{
+  "candidateProfile": {
+    "workExperience": [
+      {
+        "company": "Ethara AI",
+        "currentlyWorking": "No",
+        "employmentType": "Internship",
+        "jobTitle": "LLM Post-Trainer Intern",
+        "location": "Remote",
+        "startDate": "2025-12",
+        "endDate": "2026-02",
+        "workMode": "Remote",
+        "description": "Cleaned, formatted, and checked datasets used in LLM post-training workflows; reviewed model-generated answers against quality guidelines and wrote ranking notes."
+      }
+    ],
+    "education": [
+      {
+        "institution": "Noida Institute of Engineering and Technology, Greater Noida, UP",
+        "degree": "Bachelor of Technology (B.Tech)",
+        "fieldOfStudy": "Computer Science and Engineering",
+        "cgpa": "8.00",
+        "cgpaScale": "10",
+        "startYear": "2023",
+        "expectedGraduationYear": "2027",
+        "status": "Pursuing"
+      },
+      {
+        "institution": "Dhanbad Public School, Dhanbad, Jharkhand",
+        "degree": "Senior Secondary (Class XII), CBSE",
+        "fieldOfStudy": "",
+        "result": "70",
+        "resultType": "Percentage",
+        "completionYear": "2022"
+      },
+      {
+        "institution": "Nalanda Heritage School, Nalanda, Bihar",
+        "degree": "Secondary (Class X), CBSE",
+        "fieldOfStudy": "",
+        "result": "94",
+        "resultType": "Percentage",
+        "completionYear": "2020"
+      }
+    ]
+  }
+}

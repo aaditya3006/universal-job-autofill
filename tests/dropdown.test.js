@@ -134,6 +134,16 @@ test('Extracts real MCQ question text inside custom MCQ card instead of category
   assert.strictEqual(label, '1. What is the worst-case time complexity of searching in a balanced BST?');
 });
 
+test('Never matches "BA" when filling Bachelor of Technology / Bachelor\'s Degree', () => {
+  const degreeOpts = [
+    { value: 'ba', text: 'BA', disabled: false },
+    { value: 'btech', text: 'B.Tech', disabled: false },
+    { value: 'ma', text: 'MA', disabled: false }
+  ];
+  const hit = filler.findBestOption(degreeOpts, "Bachelor's Degree");
+  assert.strictEqual(hit.option.value, 'btech');
+});
+
 test('Selects best affirmative option when multiple "Yes, ..." relocation options exist', () => {
   const relocateSelect = new MockElement('select', {
     options: [
@@ -311,4 +321,14 @@ test('Extracts real MCQ question text inside custom MCQ card instead of category
 
   const label = fd.getRadioGroupLabel(radio);
   assert.strictEqual(label, '1. What is the worst-case time complexity of searching in a balanced BST?');
+});
+
+test('Never matches "BA" when filling Bachelor of Technology / Bachelor\'s Degree', () => {
+  const degreeOpts = [
+    { value: 'ba', text: 'BA', disabled: false },
+    { value: 'btech', text: 'B.Tech', disabled: false },
+    { value: 'ma', text: 'MA', disabled: false }
+  ];
+  const hit = filler.findBestOption(degreeOpts, "Bachelor's Degree");
+  assert.strictEqual(hit.option.value, 'btech');
 });
